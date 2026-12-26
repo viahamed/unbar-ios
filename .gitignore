@@ -1,0 +1,44 @@
+# Xcode / iOS
+ios/UnbarCore.xcframework/
+ios/**/*.xcuserstate
+ios/**/xcuserdata/
+ios/**/DerivedData/
+*.xcworkspace/xcuserdata/
+*.ipa
+*.dSYM
+*.dSYM.zip
+ios/Pods/
+ios/*.xcworkspace
+*.xcarchive
+
+# Signing material — never commit
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# Go (core/ and third_party/soar are committed source; build output is not)
+*.a
+*.o
+*.so
+*.test
+/bin/
+core/unbar-core.aar
+core/unbar-core-sources.jar
+
+# Python (tools/)
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

@@ -1,0 +1,88 @@
+name: Build
+
+# Manual only: pushes and pull requests never trigger a build. Start it
+# from the Actions tab when a compile check is wanted (macOS runners
+# cost 10x Linux).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Core tests run on Linux (as in the Android repo): the macOS runner
+  # cannot listen on UDP loopback ("protocol not available"), which
+  # fails the resolver/scan tests for environment reasons, not code.
+  core:
+    name: Shared core (vet + test)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+
+      - name: Vet and test the shared core
+        working-directory: core
+        run: |
+          go vet ./...
+          go test ./... -count=1
+
+  ios:
+    name: iOS (simulator build)
+    runs-on: macos-15-intel
+    steps:
+      - name: Check out
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify project structure (Linux-side checks)
+        run: python3 ios/tools/verify_ios.py
+
+      - name: Check shared core against its manifest
+        run: python3 tools/sync_core.py --check
+
+      - name: Check generated project is up to date
+        run: |
+          cd ios
+          python3 tools/generate_project.py
+          git diff --exit-code -- Unbar.xcodeproj/project.pbxproj \
+            Unbar.xcodeproj/xcshareddata/xcschemes/Unbar.xcscheme
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+
+      # Tests run in the Linux core job above (UDP loopback is
+      # unavailable on this runner); vet still runs here.
+      - name: Vet the shared core
+        working-directory: core
+        run: go vet ./...
+
+      - name: Install gomobile
+        # Pinned to the exact pseudo-version in core/go.mod (never @latest).
+        run: go install golang.org/x/mobile/cmd/gomobile@v0.0.0-20261011034528-197770444867
+
+      - name: Build the shared core (.xcframework)
+        run: |
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          gomobile init
+          # bind must run from inside core/ (gomobile needs the module).
+          cd core
+          gomobile bind -target ios -o ../ios/UnbarCore.xcframework .
+
+      # Unsigned simulator build only — verifies the core + Swift compile.
+      # It produces no installable IPA: a signed build / TestFlight upload
+      # needs Apple credentials (an App Store Connect API key, a
+      # distribution certificate and a provisioning profile).
+      - name: Build iOS app (simulator, unsigned)
+        run: |
+          cd ios
+          xcodebuild -project Unbar.xcodeproj -scheme Unbar \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
