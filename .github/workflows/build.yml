@@ -74,7 +74,12 @@ jobs:
           gomobile init
           # bind must run from inside core/ (gomobile needs the module).
           cd core
-          gomobile bind -target ios -o ../ios/UnbarCore.xcframework .
+          # -checklinkname=0: Psiphon's anet dependency uses
+          # //go:linkname into net.zoneCache; without it the link
+          # fails on Go 1.23+ ("invalid reference to net.zoneCache",
+          # anet README) — same flag as the Android CI bind.
+          gomobile bind -target ios -ldflags="-checklinkname=0" \
+            -o ../ios/UnbarCore.xcframework .
 
       # Unsigned simulator build only — verifies the core + Swift compile.
       # It produces no installable IPA: a signed build / TestFlight upload

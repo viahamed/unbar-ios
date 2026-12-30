@@ -308,9 +308,6 @@
 "settings.resolver_list_trimmed_warning" = "برخی بازه‌ها بیش از حد بزرگ بودند (بزرگ‌تر از /20) و کنار گذاشته شدند، یا لیست به ۵۰۰۰ ریزالور کوتاه شد — %d آدرس اسکن نشد.";
 
 /* (1.0.3) About redesign */
-"about.stat_app" = "برنامه";
-"about.stat_core" = "هستهٔ Soar";
-"about.stat_license" = "متن‌باز";
 "about.link_website" = "وب‌سایت";
 "about.link_telegram" = "کانال تلگرام";
 

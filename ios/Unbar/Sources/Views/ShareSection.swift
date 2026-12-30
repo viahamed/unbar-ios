@@ -38,7 +38,6 @@ struct ShareSection: View {
         Section(header: Text(loc.tr("share.section"))) {
             TCPModeSwitchRow(label: loc.tr("share.enable"),
                              subtitle: loc.tr("share.enable_sub"),
-                             role: .accent,
                              isOn: enabledBinding)
             if config.enabled {
                 Text(statusText)
@@ -52,7 +51,6 @@ struct ShareSection: View {
                 }
                 TCPModeSwitchRow(label: loc.tr("share.require_auth"),
                                  subtitle: loc.tr("share.require_auth_sub"),
-                                 role: .accent,
                                  isOn: requireAuthBinding)
                 if !config.requireAuth {
                     warningCard

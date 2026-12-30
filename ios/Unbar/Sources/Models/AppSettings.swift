@@ -73,6 +73,14 @@ public struct AppSettingsSnapshot: Codable {
     // for that role (see Palette.swift).
     public var customMainColor: String
     public var customAccentColor: String
+    /// Psiphon inside the tunnel (1.1.0): off by default; region ""
+    /// is Auto (fastest), else one ISO alpha-2 exit country. Show on
+    /// Home defaults on and only hides the Home row. The known-region
+    /// list is not here: it is not a user choice, so it stays out of
+    /// backups (SharedFlags.psiphonKnownRegions).
+    public var psiphonEnabled: Bool
+    public var psiphonRegion: String
+    public var psiphonShowOnHome: Bool
     // Legacy pre-redesign resolver fields: migration source only,
     // never written back.
     public var poolResolvers: String?
@@ -105,6 +113,9 @@ public struct AppSettingsSnapshot: Codable {
         language: "system",
         customMainColor: "",
         customAccentColor: "",
+        psiphonEnabled: false,
+        psiphonRegion: "",
+        psiphonShowOnHome: true,
         poolResolvers: nil,
         manualResolver: nil
     )
@@ -116,6 +127,8 @@ public struct AppSettingsSnapshot: Codable {
                 bandwidthDownKBps: Int, geoBypass: Bool, bypassDomains: String,
                 onDemandEnabled: Bool, killSwitch: Bool = true, autoSelectFastest: Bool, autoFailover: Bool = true, autoSelectOnConnect: Bool = false, appearance: String,
                 language: String, customMainColor: String = "", customAccentColor: String = "",
+                psiphonEnabled: Bool = false, psiphonRegion: String = "",
+                psiphonShowOnHome: Bool = true,
                 poolResolvers: String? = nil, manualResolver: String? = nil) {
         self.connectionMode = connectionMode
         self.resolverMode = resolverMode
@@ -143,6 +156,9 @@ public struct AppSettingsSnapshot: Codable {
         self.language = language
         self.customMainColor = customMainColor
         self.customAccentColor = customAccentColor
+        self.psiphonEnabled = psiphonEnabled
+        self.psiphonRegion = validPsiphonRegion(psiphonRegion)
+        self.psiphonShowOnHome = psiphonShowOnHome
         self.poolResolvers = poolResolvers
         self.manualResolver = manualResolver
     }
@@ -183,6 +199,11 @@ public struct AppSettingsSnapshot: Codable {
         language = try c.decodeIfPresent(String.self, forKey: .language) ?? "system"
         customMainColor = try c.decodeIfPresent(String.self, forKey: .customMainColor) ?? ""
         customAccentColor = try c.decodeIfPresent(String.self, forKey: .customAccentColor) ?? ""
+        // A snapshot from before 1.1.0 has no Psiphon keys: off,
+        // Auto, shown on Home — the fresh-install defaults.
+        psiphonEnabled = try c.decodeIfPresent(Bool.self, forKey: .psiphonEnabled) ?? false
+        psiphonRegion = validPsiphonRegion(try c.decodeIfPresent(String.self, forKey: .psiphonRegion))
+        psiphonShowOnHome = try c.decodeIfPresent(Bool.self, forKey: .psiphonShowOnHome) ?? true
         poolResolvers = try c.decodeIfPresent(String.self, forKey: .poolResolvers)
         manualResolver = try c.decodeIfPresent(String.self, forKey: .manualResolver)
     }
@@ -250,6 +271,31 @@ public final class AppSettings: ObservableObject {
         didSet {
             Palette.shared.customAccent = RGBColor(hex: customAccentColor)
             save()
+        }
+    }
+
+    /// Psiphon inside the tunnel (1.1.0): off by default, Auto
+    /// (fastest) region by default, Home row shown by default.
+    /// Changing enabled/region while connected applies live: the
+    /// views send PsiphonMessage.apply after the save (see
+    /// PsiphonSection.swift), like Share.
+    @Published public var psiphonEnabled: Bool = false { didSet { save() } }
+    @Published public var psiphonRegion: String = "" { didSet { save() } }
+    @Published public var psiphonShowOnHome: Bool = true { didSet { save() } }
+    /// The last egress-region list the core reported (usable
+    /// servers only), kept in the App Group outside the settings
+    /// snapshot so backups never carry it (Android). Written by
+    /// StatsStore on a reported list; reported-empty clears it.
+    @Published public var psiphonKnownRegions: [String] =
+        cleanPsiphonRegions((AppGroup.defaults?.string(forKey: SharedFlags.psiphonKnownRegions) ?? "")
+            .split(separator: ",").map(String.init)) {
+        didSet {
+            if psiphonKnownRegions.isEmpty {
+                AppGroup.defaults?.removeObject(forKey: SharedFlags.psiphonKnownRegions)
+            } else {
+                AppGroup.defaults?.set(psiphonKnownRegions.joined(separator: ","),
+                                       forKey: SharedFlags.psiphonKnownRegions)
+            }
         }
     }
 
@@ -514,6 +560,9 @@ public final class AppSettings: ObservableObject {
             language: language.rawValue,
             customMainColor: customMainColor,
             customAccentColor: customAccentColor,
+            psiphonEnabled: psiphonEnabled,
+            psiphonRegion: validPsiphonRegion(psiphonRegion),
+            psiphonShowOnHome: psiphonShowOnHome,
             poolResolvers: nil,
             manualResolver: nil
         )
@@ -566,6 +615,9 @@ public final class AppSettings: ObservableObject {
         language = LanguageChoice(rawValue: snap.language) ?? .system
         customMainColor = snap.customMainColor
         customAccentColor = snap.customAccentColor
+        psiphonEnabled = snap.psiphonEnabled
+        psiphonRegion = validPsiphonRegion(snap.psiphonRegion)
+        psiphonShowOnHome = snap.psiphonShowOnHome
     }
 
     // MARK: - Imported resolvers (1.0.2)
@@ -693,7 +745,9 @@ public final class AppSettings: ObservableObject {
             probeResolvers: connectProbeResolvers,
             userCandidates: connectUserCandidates,
             poolId: resolverPoolId,
-            scanTransport: scanTransportString
+            scanTransport: scanTransportString,
+            psiphonEnabled: psiphonEnabled,
+            psiphonRegion: validPsiphonRegion(psiphonRegion)
         )
     }
 }

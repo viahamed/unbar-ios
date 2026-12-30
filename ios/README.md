@@ -1,7 +1,7 @@
 # Unbar — iOS app
 
 SwiftUI app + Network Extension + WidgetKit extension for iOS 14 and
-later (version 1.0.9, build 134). It uses the same shared Go core as
+later (version 1.1.0, build 135). It uses the same shared Go core as
 the Android app (`../core`, with the vendored Soar fork in
 `../third_party/soar`), compiled with gomobile as an `.xcframework`.
 `../core` and `../third_party/soar` are byte-identical to the Android
@@ -13,7 +13,16 @@ the Linux-side verifier below and by unsigned simulator builds; a
 signed device build needs Apple credentials (developer account,
 certificate, provisioning profiles). Custom main/accent colours are
 implemented in code through the two-layer palette, likewise not yet
-device-verified.
+device-verified. The app is not on the App Store or TestFlight.
+
+Version 1.1.0 syncs the app with Android 1.1.0: Psiphon inside the
+Unbar tunnel (TCP only, fail-closed, off by default, Show on Home on
+by default, Auto (fastest) as the default exit), 2,635 built-in
+resolvers with a stored pool of at most 96, a collapsible
+Subscription card, faster connect, the fuller Network test (forged
+DNS answers and direct TCP/443), and scrubbed log copy/share. Like
+the rest of the iOS app, these are simulator-only so far and not yet
+verified on a real device.
 
 ## Build
 
@@ -256,8 +265,8 @@ domains), MTU 1500.
   (iOS 15) and `NavigationStack` (iOS 16) are still avoided. Resolver
   import uses `.fileImporter` (iOS 14) with security-scoped access.
 * Version: `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` are build
-  settings set in `tools/generate_project.py` for all targets (1.0.9,
-  build 134); the Info.plists read them.
+  settings set in `tools/generate_project.py` for all targets (1.1.0,
+  build 135); the Info.plists read them.
 * The app lifecycle is `UIApplicationDelegate` + `UISceneDelegate`
   with a `UIHostingController` (the delegate pattern, kept for the
   shared scene handling).

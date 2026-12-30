@@ -1,6 +1,6 @@
 // ResolverHealthStore.swift — the remembered healthy resolvers
-// the single Soar-verified pool (~600
-// entries), persisted in the App Group UserDefaults so both the
+// the single Soar-verified pool (96 stored
+// entries at most), persisted in the App Group UserDefaults so both the
 // app and the Network Extension read and write the same list.
 //
 // Only Soar-verified resolvers are ever stored — a plain-DNS

@@ -69,6 +69,31 @@ final class StatsStore: ObservableObject {
     /// (Android failover_switched) The server failover just switched
     /// to, for about 10 s after the switch; nil otherwise.
     @Published var failoverSwitchedTo: String? = nil
+    /// Psiphon inside the tunnel (1.1.0), from the snapshot's
+    /// psiphon* fields. The Settings status line and the Home row
+    /// read these; exit IP/country show on Home only while
+    /// psiphonConnected (never a stale exit while it reconnects).
+    @Published var psiphonEnabled: Bool = false
+    @Published var psiphonConnected: Bool = false
+    @Published var psiphonRunning: Bool = false
+    @Published var psiphonLastErr: String = ""
+    @Published var psiphonRegion: String = ""
+    @Published var psiphonExitIP: String = ""
+    @Published var psiphonExitCountry: String = ""
+    /// How long the current Psiphon pending stretch has run and how
+    /// many attempts it has burned (Android psiphonPendingMs /
+    /// psiphonPendingAttempts): drives connecting -> retrying ->
+    /// failed on the status line. Reset when Psiphon connects, is
+    /// switched off, or the tunnel drops.
+    @Published var psiphonPendingMs: Int64 = 0
+    @Published var psiphonPendingAttempts: Int = 0
+    private var psiphonPendingSince: Date?
+    private var psiphonAttemptsAtPendingStart: Int = 0
+    /// Dead-region fallback (Android): the chosen country missing
+    /// from a fresh reported list for 20 s means it has no usable
+    /// server; fall back to Auto, saved and applied live.
+    private var psiphonDeadCandidate: String = ""
+    private var psiphonDeadSince: Date?
     /// Set by Home while it is on screen: the extension re-pings the
     /// live latency only then (Android homeVisible).
     var homeVisible = false
@@ -224,9 +249,67 @@ final class StatsStore: ObservableObject {
         }
         activeStreams = snapshot.activeStreams
         maxStreams = snapshot.maxStreams
+        updatePsiphon(snapshot, now: now)
         // One stats tick: the display state follows the
         // fresh liveness, with the hysteresis exit counting here.
         recomputeDisplayStatus(isStatsTick: true)
+    }
+
+    /// One stats tick of Psiphon state: publish the core's fields,
+    /// track the pending stretch, store a reported region list and
+    /// run the dead-region fallback (Android TunnelManager).
+    private func updatePsiphon(_ snapshot: StatsSnapshot, now: Date) {
+        psiphonEnabled = snapshot.psiphonEnabled
+        psiphonConnected = snapshot.psiphonConnected
+        psiphonRunning = snapshot.psiphonRunning
+        psiphonLastErr = snapshot.psiphonLastErr
+        psiphonRegion = snapshot.psiphonRegion
+        psiphonExitIP = snapshot.psiphonExitIP
+        psiphonExitCountry = snapshot.psiphonExitCountry
+        let tunnelConnected = snapshot.state == "connected"
+        if tunnelConnected && snapshot.psiphonEnabled && !snapshot.psiphonConnected {
+            if psiphonPendingSince == nil {
+                psiphonPendingSince = now
+                psiphonAttemptsAtPendingStart = snapshot.psiphonAttempts
+            }
+            psiphonPendingMs = Int64(now.timeIntervalSince(psiphonPendingSince ?? now) * 1000)
+            psiphonPendingAttempts = max(0, snapshot.psiphonAttempts - psiphonAttemptsAtPendingStart)
+        } else {
+            psiphonPendingSince = nil
+            psiphonPendingMs = 0
+            psiphonPendingAttempts = 0
+        }
+        // Only a completed report moves the stored list:
+        // reported-empty clears it (every known region is dead),
+        // not-yet-reported keeps it.
+        let settings = AppSettings.shared
+        if snapshot.psiphonRegionsReported,
+           snapshot.psiphonRegions != settings.psiphonKnownRegions {
+            settings.psiphonKnownRegions = snapshot.psiphonRegions
+        }
+        // Dead selected region: a fresh report without the chosen
+        // country, still missing after 20 s, falls back to Auto —
+        // only while Psiphon is on and not connected through it, and
+        // only if the stored choice is still that country, so a
+        // newer tap is never overwritten.
+        let regionMissing = !snapshot.psiphonRegion.isEmpty && snapshot.psiphonEnabled
+            && !snapshot.psiphonConnected && snapshot.psiphonRegionsReported
+            && !snapshot.psiphonRegions.contains(snapshot.psiphonRegion)
+        if !regionMissing {
+            psiphonDeadCandidate = ""
+            psiphonDeadSince = nil
+        } else if psiphonDeadCandidate != snapshot.psiphonRegion {
+            psiphonDeadCandidate = snapshot.psiphonRegion
+            psiphonDeadSince = now
+        } else if let since = psiphonDeadSince,
+                  now.timeIntervalSince(since) >= 20,
+                  settings.psiphonEnabled,
+                  validPsiphonRegion(settings.psiphonRegion) == snapshot.psiphonRegion {
+            psiphonDeadCandidate = ""
+            psiphonDeadSince = nil
+            settings.psiphonRegion = ""
+            VPNManager.shared.sendNetTestMessage(PsiphonMessage.apply) { _ in }
+        }
     }
 
     /// (Android TunnelManager, H9) Every 5 minutes while

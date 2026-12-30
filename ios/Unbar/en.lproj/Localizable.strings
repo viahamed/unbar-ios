@@ -308,9 +308,6 @@
 "settings.resolver_list_trimmed_warning" = "Some ranges were too large (wider than /20) and were skipped, or the list was truncated to 5000 resolvers — %d addresses were not scanned.";
 
 /* (1.0.3) About redesign */
-"about.stat_app" = "App";
-"about.stat_core" = "Soar core";
-"about.stat_license" = "Open source";
 "about.link_website" = "Website";
 "about.link_telegram" = "Telegram channel";
 

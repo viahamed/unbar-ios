@@ -3,7 +3,7 @@
 //
 // Connection settings apply when the tunnel is next started; the on-demand toggle is written to the saved VPN configuration right away. Per-app routing and a kill switch are Android-only and are deliberately NOT here: iOS per-app VPN is enterprise/MDM-only, and iOS has no true kill switch — on-demand VPN is the iOS equivalent.
 //
-// Resolvers: Built-in uses the bundled 2,307 Iranian resolvers; Custom uses only the resolvers typed in the field; Import uses only the list imported from a.txt file (its own stored list; Custom's is never touched). Every setting auto-saves — there is no Save button on any settings section. The custom field saves on a 3s debounce (typing resets the clock) and is never rewritten while typing.
+// Resolvers: Built-in uses the bundled 2,635 resolvers (Iranian + public); Custom uses only the resolvers typed in the field; Import uses only the list imported from a.txt file (its own stored list; Custom's is never touched). Every setting auto-saves — there is no Save button on any settings section. The custom field saves on a 3s debounce (typing resets the clock) and is never rewritten while typing.
 
 import SwiftUI
 import Network
@@ -66,7 +66,7 @@ struct SettingsView: View {
 @State var scanFinished = false
 
 // Remembered healthy resolvers (1.0.53, item 40: the single
-// Soar-verified pool, ~600 entries), refreshed whenever the
+// Soar-verified pool, capped at 96 stored entries), refreshed whenever the
 // view appears or a scan finishes.
 @State var remembered: [RememberedResolver] = []
 //: the core's pre-scan check of the Custom / Import list
@@ -86,6 +86,9 @@ var body: some View {
             connectionSection
             protectionSection
             resolverSection
+            // Psiphon (1.1.0): after Resolvers, before Routing
+            // (Android Settings order).
+            PsiphonSettingsSection()
             proxySection
             // Share over hotspot / Wi-Fi.
             ShareSection()

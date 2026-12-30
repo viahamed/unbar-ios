@@ -193,6 +193,33 @@ enum SharedFlags {
     /// on every path change, and by the app on Settings
     /// open/resume while disconnected. Event-driven only.
     static let measuredAutoMtu = "measuredAutoMtu"
+    /// (Android psiphon_known_regions) The last Psiphon egress-region
+    /// list the core reported, comma-separated ISO codes. A reported
+    /// list replaces it whole (reported-empty clears it); it is not a
+    /// user choice, so it stays out of backups.
+    static let psiphonKnownRegions = "psiphonKnownRegions"
+}
+
+/// App -> extension: Psiphon settings changed in the app; re-read the
+/// settings snapshot and apply them to the live core (Android
+/// applies a toggle / country change live, no reconnect).
+enum PsiphonMessage {
+    static let apply = "psiphon.apply"
+}
+
+/// A stored Psiphon region is "" (Auto, fastest) or one ISO alpha-2
+/// code in upper case; anything else reads back as Auto (Android
+/// validPsiphonRegion).
+func validPsiphonRegion(_ raw: String?) -> String {
+    let code = (raw ?? "").trimmingCharacters(in: .whitespaces).uppercased()
+    guard code.count == 2, code.allSatisfy({ $0.isASCII && $0.isLetter }) else { return "" }
+    return code
+}
+
+/// A reported Psiphon region list, cleaned the Android way: trimmed,
+/// upper-cased, ISO alpha-2 only, de-duplicated, sorted.
+func cleanPsiphonRegions(_ regions: [String]) -> [String] {
+    return Array(Set(regions.map { validPsiphonRegion($0) }.filter { !$0.isEmpty })).sorted()
 }
 
 /// Resolver selection: the bundled list, or the user's own resolvers.
@@ -235,6 +262,7 @@ struct TunnelConfig: Codable {
         case tcpMode, scanTransport, mtu, maxAnswer, mode, socksPort
         case socksUsername, socksPassword, socksPasswordInKeychain
         case bandwidthUp, bandwidthDown, geoBypass, bypassDomains
+        case psiphonEnabled, psiphonRegion
     }
 
     var zone: String
@@ -283,6 +311,12 @@ struct TunnelConfig: Codable {
     var bandwidthDown: Int64          // bytes/sec, 0 = unlimited
     var geoBypass: Bool
     var bypassDomains: String         // comma-separated
+    /// Psiphon inside the tunnel (1.1.0): default off. Region ""
+    /// is Auto (fastest), else one ISO alpha-2 exit country. The
+    /// extension hands both to the core (SetPsiphon) before start
+    /// and again live on PsiphonMessage.apply.
+    var psiphonEnabled: Bool = false
+    var psiphonRegion: String = ""
 
     init(zone: String, serverKeyB64: String, resolverMode: String,
                 resolvers: String, discoveryEnabled: Bool, country: String,
@@ -292,7 +326,8 @@ struct TunnelConfig: Codable {
                 geoBypass: Bool, bypassDomains: String,
                 candidates: String = "", probeResolvers: String = "",
                 userCandidates: String = "", poolId: String = "",
-                scanTransport: String = "udp") {
+                scanTransport: String = "udp", psiphonEnabled: Bool = false,
+                psiphonRegion: String = "") {
         self.zone = zone
         self.serverKeyB64 = serverKeyB64
         self.resolverMode = resolverMode
@@ -315,6 +350,8 @@ struct TunnelConfig: Codable {
         self.bandwidthDown = bandwidthDown
         self.geoBypass = geoBypass
         self.bypassDomains = bypassDomains
+        self.psiphonEnabled = psiphonEnabled
+        self.psiphonRegion = validPsiphonRegion(psiphonRegion)
     }
 
     /// Property-list dictionary for NETunnelProviderProtocol. Encoded
@@ -376,6 +413,8 @@ extension TunnelConfig {
         bandwidthDown = try c.decodeIfPresent(Int64.self, forKey: .bandwidthDown) ?? 0
         geoBypass = try c.decodeIfPresent(Bool.self, forKey: .geoBypass) ?? false
         bypassDomains = try c.decodeIfPresent(String.self, forKey: .bypassDomains) ?? ""
+        psiphonEnabled = try c.decodeIfPresent(Bool.self, forKey: .psiphonEnabled) ?? false
+        psiphonRegion = validPsiphonRegion(try c.decodeIfPresent(String.self, forKey: .psiphonRegion))
     }
 }
 
@@ -554,6 +593,24 @@ struct StatsSnapshot: Codable {
     /// false "Protected".
     var serverSilentMs: Int64 = 0
     var serverEverAuth: Bool = false
+    /// Psiphon inside the tunnel (1.1.0), from the core Stats
+    /// "psiphon*" fields — the same fields Android parses in
+    /// CoreTunnelBridge. psiphonRegion is the core's chosen region
+    /// ("" = Auto); psiphonRegions is the egress list filtered to
+    /// usable servers, meaningful only when psiphonRegionsReported
+    /// (a reported-empty list clears the stored one; not-yet-reported
+    /// keeps it). Exit IP/country are "" until Psiphon connects.
+    var psiphonEnabled: Bool = false
+    var psiphonConnected: Bool = false
+    var psiphonRunning: Bool = false
+    var psiphonAttempts: Int = 0
+    var psiphonLastErr: String = ""
+    var psiphonRegion: String = ""
+    var psiphonRegions: [String] = []
+    var psiphonRegionsReported: Bool = false
+    var psiphonExitIP: String = ""
+    var psiphonExitCountry: String = ""
+    var psiphonProgress: String = ""
 
     init(up: Int64, down: Int64, rttMs: Int64, state: String,
                 serverIP: String, updatedAt: TimeInterval,
@@ -731,6 +788,17 @@ struct StatsSnapshot: Codable {
         snap.udpDropped = int64("udpDropped")
         snap.serverSilentMs = int64("serverSilentMs")
         snap.serverEverAuth = bool("serverEverAuth")
+        snap.psiphonEnabled = bool("psiphonEnabled")
+        snap.psiphonConnected = bool("psiphonConnected")
+        snap.psiphonRunning = bool("psiphonRunning")
+        snap.psiphonAttempts = int("psiphonAttempts")
+        snap.psiphonLastErr = str("psiphonLastErr")
+        snap.psiphonRegion = validPsiphonRegion(str("psiphonRegion"))
+        snap.psiphonRegions = cleanPsiphonRegions(obj["psiphonRegions"] as? [String] ?? [])
+        snap.psiphonRegionsReported = bool("psiphonRegionsReported")
+        snap.psiphonExitIP = str("psiphonExitIP")
+        snap.psiphonExitCountry = validPsiphonRegion(str("psiphonExitCountry"))
+        snap.psiphonProgress = str("psiphonProgress")
         return snap
     }
 
@@ -788,6 +856,17 @@ struct StatsSnapshot: Codable {
         sessionZone = try c.decodeIfPresent(String.self, forKey: .sessionZone) ?? ""
         serverSilentMs = try c.decodeIfPresent(Int64.self, forKey: .serverSilentMs) ?? 0
         serverEverAuth = try c.decodeIfPresent(Bool.self, forKey: .serverEverAuth) ?? false
+        psiphonEnabled = try c.decodeIfPresent(Bool.self, forKey: .psiphonEnabled) ?? false
+        psiphonConnected = try c.decodeIfPresent(Bool.self, forKey: .psiphonConnected) ?? false
+        psiphonRunning = try c.decodeIfPresent(Bool.self, forKey: .psiphonRunning) ?? false
+        psiphonAttempts = try c.decodeIfPresent(Int.self, forKey: .psiphonAttempts) ?? 0
+        psiphonLastErr = try c.decodeIfPresent(String.self, forKey: .psiphonLastErr) ?? ""
+        psiphonRegion = validPsiphonRegion(try c.decodeIfPresent(String.self, forKey: .psiphonRegion))
+        psiphonRegions = cleanPsiphonRegions(try c.decodeIfPresent([String].self, forKey: .psiphonRegions) ?? [])
+        psiphonRegionsReported = try c.decodeIfPresent(Bool.self, forKey: .psiphonRegionsReported) ?? false
+        psiphonExitIP = try c.decodeIfPresent(String.self, forKey: .psiphonExitIP) ?? ""
+        psiphonExitCountry = validPsiphonRegion(try c.decodeIfPresent(String.self, forKey: .psiphonExitCountry))
+        psiphonProgress = try c.decodeIfPresent(String.self, forKey: .psiphonProgress) ?? ""
     }
 }
 

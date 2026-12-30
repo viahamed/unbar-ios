@@ -21,6 +21,19 @@ Android repository ([viahamed/unbar](https://github.com/viahamed/unbar)).
 `tools/sync_core.py` plus the committed `tools/core-manifest.sha256`
 manifest guard against drift between the two copies.
 
+## Psiphon — tunnel-core client library
+
+- Location: Go module dependency
+  `github.com/Psiphon-Labs/psiphon-tunnel-core` (see `core/go.mod`),
+  plus the vendored patched DTLS fork it pins at
+  `third_party/psiphon-dtls/`
+- Source: https://github.com/Psiphon-Labs/psiphon-tunnel-core
+- License: GNU General Public License v3.0 (GPL-3.0)
+
+Psiphon runs inside the Unbar tunnel and is off by default. Unbar's
+own code and Psiphon are both GPL-3.0; Soar above remains
+Apache-2.0.
+
 ### Bundled range data (inside the Soar fork)
 
 - Location: `third_party/soar/data/`

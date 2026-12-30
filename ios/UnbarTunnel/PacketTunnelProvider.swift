@@ -296,6 +296,14 @@ public class PacketTunnelProvider: NEPacketTunnelProvider {
         // to 2 min, UDP only, while the screen is locked).
         tunnel.setDiagnosticLogging(SharedFlags.diagnosticLogsOn)
         tunnel.setScreenOn(screenProbe.isScreenOn())
+        // Psiphon inside the tunnel (1.1.0): hand the setting to the
+        // core before start, so no traffic can leave without it
+        // while it connects (the core holds it, fail-closed). The
+        // settings snapshot is the live truth — it also covers an
+        // on-demand start whose saved configuration predates the
+        // last toggle; the configuration is the fallback.
+        let psiphon = Self.psiphonSetting(config: config)
+        Self.applyPsiphon(tunnel, enabled: psiphon.enabled, region: psiphon.region)
 
         // settings the user saved for THIS network from a
         // network test override TCP mode and answer size for this
@@ -329,7 +337,7 @@ public class PacketTunnelProvider: NEPacketTunnelProvider {
         tunnel.setBypassDomains(config.bypassDomains)
         // Hand the whole pool to the Go core so its background
         // 30s loop rotates over it from the first tick (never the
-        // full 2,307). In Custom mode the list is the user's own
+        // full 2,635). In Custom mode the list is the user's own
         // resolvers; in Built-in mode with no memory it is empty
         // and the loop has nothing to probe until a Test scan
         // supplies one. Remember what was handed, so the merge
@@ -446,6 +454,15 @@ public class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
         switch message {
+        case PsiphonMessage.apply:
+            // Psiphon toggled / country changed in the app: apply to
+            // the live core, no reconnect (Android). The snapshot
+            // was saved before the message was sent.
+            if let config = self.config {
+                let psiphon = Self.psiphonSetting(config: config)
+                Self.applyPsiphon(tunnel, enabled: psiphon.enabled, region: psiphon.region)
+            }
+            completionHandler?(nil)
         case ShareMessage.apply:
             share.applyNow()
             completionHandler?(nil)
@@ -1286,6 +1303,39 @@ public class PacketTunnelProvider: NEPacketTunnelProvider {
             return []
         }
         return arr
+    }
+
+    /// The Psiphon setting for this start / live apply: the app
+    /// group's settings snapshot when it carries the keys, else the
+    /// tunnel configuration. Defaults off / Auto.
+    private static func psiphonSetting(config: TunnelConfig) -> (enabled: Bool, region: String) {
+        if let data = AppGroup.defaults?.data(forKey: SharedKey.settings),
+           let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+           obj["psiphonEnabled"] != nil {
+            return (obj["psiphonEnabled"] as? Bool ?? false,
+                    validPsiphonRegion(obj["psiphonRegion"] as? String))
+        }
+        return (config.psiphonEnabled, validPsiphonRegion(config.psiphonRegion))
+    }
+
+    /// Psiphon's data folder in the App Group container, so the
+    /// extension (its only writer) keeps the server list and
+    /// datastore across restarts. Created on first use.
+    private static var psiphonDataDir: String {
+        let base = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: AppGroup.identifier)
+            ?? FileManager.default.temporaryDirectory
+        let dir = base.appendingPathComponent("psiphon", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.path
+    }
+
+    private static func applyPsiphon(_ tunnel: CoreTunnel, enabled: Bool, region: String) {
+        tunnel.setPsiphon(enabled, region: validPsiphonRegion(region),
+                          dataDir: psiphonDataDir)
+        SharedLog.append("Psiphon \(enabled ? "on" : "off")"
+            + (enabled ? " (region: \(region.isEmpty ? "auto" : region))" : ""),
+            level: .info, tag: "PacketTunnel")
     }
 
     /// The live setting (default on), read from the app's snapshot so

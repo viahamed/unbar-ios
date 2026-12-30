@@ -44,6 +44,12 @@ var settingsTutorialSections: [TutorialSection] {
             TutorialTopic(titleKey: "tutorial.settings.test_resolvers.title",
                           bodyKey: "tutorial.settings.test_resolvers.body"),
         ]),
+        // Psiphon (1.1.0): its own group after Resolvers, like
+        // Android's tutorial. Literal FA/EN text (PsiphonSection).
+        TutorialSection(groupTitleKey: nil, topics: [
+            TutorialTopic(literalTitle: PsiphonStrings.guideSettingsTitle(loc),
+                          literalBody: PsiphonStrings.guideSettingsBody(loc)),
+        ]),
         TutorialSection(groupTitleKey: "tutorial.settings.group_proxy_bandwidth", topics: [
             TutorialTopic(titleKey: "tutorial.settings.proxy.title",
                           bodyKey: "tutorial.settings.proxy.body"),
@@ -101,7 +107,7 @@ var connectionSection: some View {
         if settings.connectionMode == .socks {
             NoteText(loc.tr("settings.socks_note"))
         }
-        TCPModeSwitchRow(label: loc.tr("settings.tcp_mode"), role: .accent,
+        TCPModeSwitchRow(label: loc.tr("settings.tcp_mode"),
                          isOn: $settings.tcpModeEnabled)
         NoteText(loc.tr("settings.tcp_mode_explanation"))
         VStack(alignment: .leading, spacing: 8) {
@@ -375,22 +381,23 @@ var testResolversRow: some View {
             scanOverChip(udpTcp: true)
         }
         NoteText(loc.tr("settings.scan_over_note"))
-        //: Stop / Pause / Resume sit next to Test while a
-        // scan runs. Test is disabled while testing; Stop cancels
-        // the scan (partial results kept); Pause holds it and
+        //: Pause / Resume sit next to Stop while a scan
+        // runs. Stop cancels the scan (partial results kept);
+        // Pause holds it and
         // Resume continues it — the button flips between Pause and
         // Resume from vpn.scanPaused, so only one is ever shown.
         HStack(spacing: 8) {
-            Button(action: testResolvers) {
-                OutlinedPillLabel(loc.tr("settings.test_resolvers"), role: .accent)
+            // Scan / Stop (1.1.0): one button, same design and main
+            // colour in both states — only the word changes.
+            Button(action: {
+                if scanInProgress { vpn.stopScan() } else { testResolvers() }
+            }) {
+                OutlinedPillLabel(loc.tr(scanInProgress
+                    ? "settings.stop_scan" : "settings.test_resolvers"))
             }
             .buttonStyle(ScaleOnPressStyle())
-            .disabled(isTestingResolvers || vpn.testScanRunning)
+            .disabled(!scanInProgress && (isTestingResolvers || vpn.testScanRunning))
             if scanInProgress {
-                Button(action: { vpn.stopScan() }) {
-                    OutlinedPillLabel(loc.tr("settings.stop_scan"), role: .accent)
-                }
-                .buttonStyle(ScaleOnPressStyle())
                 if vpn.scanPaused {
                     Button(action: { vpn.resumeScan() }) {
                         OutlinedPillLabel(loc.tr("settings.resume_scan"))
@@ -722,7 +729,6 @@ var proxySection: some View {
         // saved — clearing them mid-animation made the page jump.
         TCPModeSwitchRow(label: loc.tr("settings.socks_auth_label"),
                          subtitle: loc.tr("settings.socks_auth_subtitle"),
-                         role: .accent,
                          isOn: socksAuthBinding)
         if socksAuthOn {
             TextField(loc.tr("settings.proxy_username"), text: $settings.socksUsername)

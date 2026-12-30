@@ -241,6 +241,9 @@ var homeTutorialTopics: [TutorialTopic] {
                       bodyKey: "tutorial.home.server.body"),
         TutorialTopic(titleKey: "tutorial.home.mode.title",
                       bodyKey: "tutorial.home.mode.body"),
+        // Psiphon on Home (1.1.0).
+        TutorialTopic(literalTitle: PsiphonStrings.guideHomeTitle(loc),
+                      literalBody: PsiphonStrings.guideHomeBody(loc)),
         TutorialTopic(titleKey: "tutorial.home.download.title",
                       bodyKey: "tutorial.home.download.body"),
         TutorialTopic(titleKey: "tutorial.home.latency.title",
@@ -363,8 +366,18 @@ var statusCard: some View {
                     // the Android home card's connectedServerIp, which
                     // is seeded from ServerEntity.lastServerIp at
                     // connect and replaced by the live value after.
-                    let displayIP = stats.serverIP.isEmpty
-                        ? (server.lastServerIp ?? "") : stats.serverIP
+                    // Psiphon exit IP + country only while the
+                    // setting is on AND Psiphon is connected: while
+                    // it connects, no IP shows (the server IP is not
+                    // the exit). No Psiphon tag beside the IP: the
+                    // Psiphon row in this card says it.
+                    let psiphonOn = settings.psiphonEnabled && stats.psiphonConnected
+                    let displayIP = psiphonOn ? stats.psiphonExitIP
+                        : settings.psiphonEnabled ? ""
+                        : stats.serverIP.isEmpty
+                            ? (server.lastServerIp ?? "") : stats.serverIP
+                    let displayCountry = psiphonOn ? stats.psiphonExitCountry
+                        : settings.psiphonEnabled ? "" : stats.serverCountry
                     if connected && !displayIP.isEmpty {
                         HStack(alignment: .center, spacing: 8) {
                             // IP stays left-to-right in Persian too.
@@ -373,8 +386,8 @@ var statusCard: some View {
                                 .foregroundColor(Color("Muted"))
                                 .lineLimit(1)
                                 .environment(\.layoutDirection, .leftToRight)
-                            if stats.serverCountry.count == 2 {
-                                Text(stats.serverCountry.uppercased())
+                            if displayCountry.count == 2 {
+                                Text(displayCountry.uppercased())
                                     .font(.system(size: 12, weight: .semibold))
                                     .foregroundColor(Color("Muted"))
                                     .padding(.horizontal, 8)
@@ -462,6 +475,18 @@ var statusCard: some View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+        // Psiphon row (1.1.0, model 2 compact): bottom of the
+        // connection card, under a divider, no background strip.
+        // Hidden completely when Show on Home is off in Settings.
+        if settings.psiphonShowOnHome {
+            Rectangle()
+                .fill(Color("SurfaceVariant"))
+                .frame(height: 1)
+                .padding(.horizontal, 20)
+            PsiphonHomeRow()
+                .padding(.horizontal, 20)
+                .padding(.vertical, 4)
+        }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(

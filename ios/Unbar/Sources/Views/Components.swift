@@ -142,8 +142,8 @@ struct NoteText: View {
 /// Used for every switch in the app — never the system Toggle.
 struct TCPModeSwitch: View {
     @Binding var isOn: Bool
-    /// Ordinary switches are main; TCP mode, SOCKS authentication
-    /// and Share-connection switches are accent.
+    /// Every switch is main colour (Android colour matrix,
+    /// 2026-12-28: ALL switches main, Psiphon included).
     var role: PaletteRole = .main
     @ObservedObject private var palette = Palette.shared
     @Environment(\.colorScheme) private var colorScheme

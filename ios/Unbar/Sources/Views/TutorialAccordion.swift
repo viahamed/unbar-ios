@@ -16,9 +16,22 @@ import SwiftUI
 struct TutorialTopic {
     let titleKey: String
     let bodyKey: String
+    /// Literal FA/EN text for topics whose strings live in Swift
+    /// (Psiphon, 1.1.0) instead of Localizable.strings. The title
+    /// doubles as the row identity.
+    let literalTitle: String?
+    let literalBody: String?
     init(titleKey: String, bodyKey: String) {
         self.titleKey = titleKey
         self.bodyKey = bodyKey
+        self.literalTitle = nil
+        self.literalBody = nil
+    }
+    init(literalTitle: String, literalBody: String) {
+        self.titleKey = literalTitle
+        self.bodyKey = ""
+        self.literalTitle = literalTitle
+        self.literalBody = literalBody
     }
 }
 
@@ -113,7 +126,7 @@ struct TutorialAccordion: View {
                 }
             }) {
                 HStack(alignment: .center) {
-                    Text(loc.tr(topic.titleKey))
+                    Text(topic.literalTitle ?? loc.tr(topic.titleKey))
                         .font(.subheadline)
                         .foregroundColor(.primary)
                     Spacer()
@@ -126,7 +139,7 @@ struct TutorialAccordion: View {
             }
             .buttonStyle(ScaleOnPressStyle())
             if isOpen {
-                Text(loc.tr(topic.bodyKey))
+                Text(topic.literalBody ?? loc.tr(topic.bodyKey))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

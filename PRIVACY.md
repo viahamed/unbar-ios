@@ -1,6 +1,6 @@
 # Unbar privacy note (iOS)
 
-This note describes Unbar for iOS **1.0.9** (build 134).
+This note describes Unbar for iOS **1.1.0** (build 135).
 
 Unbar is a DNS-tunnel VPN client. There is no account, no sign-up, no
 user ID, and no built-in server: you only connect to a server you
@@ -44,6 +44,20 @@ Opening an `unbar://` link shows a confirmation with the server's
 name, zone, and key fingerprint before anything is added, and the
 imported server is never activated automatically. A link cannot
 silently switch you to someone else's server.
+
+## Psiphon (optional, off by default)
+
+Psiphon is **off unless you turn it on**. When it is on, your traffic
+exits through Psiphon's network from the country you chose (or the
+fastest, on Auto), so Psiphon's servers see the destinations of that
+traffic, like any VPN. Psiphon carries TCP traffic only. Psiphon
+itself connects only inside the Unbar tunnel: your network operator
+still sees only DNS queries to your server's zone, and your Unbar
+server sees a connection to a Psiphon server, not your destinations.
+Until Psiphon connects, traffic is held rather than sent without it.
+Iranian sites still connect directly when Iran geo bypass is on.
+Psiphon keeps its server list and connection data in the App Group
+container on your device.
 
 ## Iran geo bypass
 
@@ -106,8 +120,9 @@ Diagnostic logs are **off by default**. The shared log kept in the
 App Group is capped at 500 entries; with diagnostic logs off, only
 error entries are recorded. Logs stay on your device and are never
 uploaded anywhere — they leave the phone only if you copy or share
-them yourself. They do not record the destinations of your traffic,
-and the SOCKS password and server key are never logged.
+them yourself. Copying or sharing logs scrubs credentials and
+subscription links. They do not record the destinations of your
+traffic, and the SOCKS password and server key are never logged.
 
 ## Permissions
 

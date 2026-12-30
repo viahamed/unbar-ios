@@ -9,7 +9,7 @@
   and for forbidden content (sample server IP, hardcoded server).
 - Checks every localization key used in Swift exists in both .strings.
 - Checks the vendored Soar copy exists (core/go.mod replaces to it) and
-  that core/ + third_party/soar match tools/core-manifest.sha256.
+  that core/ + third_party/soar + third_party/psiphon-dtls match tools/core-manifest.sha256.
 - Parses PrivacyInfo.xcprivacy manifests when present.
 - Rejects direct BrandBlue/BrandOrange use outside the palette: UI code
   must go through the two-layer primary/accent palette so custom
@@ -514,6 +514,14 @@ except OSError:
     err("core/go.mod missing")
 if core_gomod and "replace github.com/getlantern/soar => ../third_party/soar" not in core_gomod:
     err("core/go.mod no longer replaces soar to ../third_party/soar")
+dtls_dir = os.path.join(ROOT, "third_party", "psiphon-dtls")
+if os.path.isfile(os.path.join(dtls_dir, "go.mod")):
+    ok("third_party/psiphon-dtls present with go.mod (core/go.mod replace target)")
+else:
+    err("third_party/psiphon-dtls/go.mod missing: core/go.mod replaces "
+        "github.com/pion/dtls/v2 => ../third_party/psiphon-dtls")
+if core_gomod and "replace github.com/pion/dtls/v2 => ../third_party/psiphon-dtls" not in core_gomod:
+    err("core/go.mod no longer replaces pion/dtls/v2 to ../third_party/psiphon-dtls")
 
 manifest_check = subprocess.run(
     [sys.executable, os.path.join(ROOT, "tools", "sync_core.py"), "--check"],

@@ -113,34 +113,34 @@ struct AboutView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
             .background(palette.main)
-            HStack(spacing: 0) {
-                heroStat(appVersion(), loc.tr("about.stat_app"))
-                Rectangle().fill(Color("Outline")).frame(width: 1)
-                heroStat("v0.2.6", loc.tr("about.stat_core"))
-                Rectangle().fill(Color("Outline")).frame(width: 1)
-                heroStat("GPL-3.0", loc.tr("about.stat_license"))
+            // Exactly two neutral licence chips, no repetition
+            // (1.1.0): «برنامه 1.1.0 · سایفون · GPL-3.0» and
+            // «Soar v0.2.6 · Apache-2.0».
+            HStack(spacing: 8) {
+                aboutChip(PsiphonStrings.aboutAppChip(version: appVersion(), loc))
+                aboutChip(PsiphonStrings.aboutSoarChip)
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
         .frame(maxWidth: .infinity)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.hero, style: .continuous))
     }
 
-    private func heroStat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            // Version strings are Latin: LRI…PDI keeps them LTR.
-            Text("\u{2066}\(value)\u{2069}")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundColor(Color("Ink"))
-            Text(label)
-                .font(.system(size: 11.5))
-                .foregroundColor(Color("Muted"))
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .padding(.horizontal, 6)
+    /// One neutral About chip: surface-variant fill, ink text, 8pt
+    /// corners like every app chip.
+    private func aboutChip(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12.5, weight: .semibold))
+            .foregroundColor(Color("Ink"))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color("SurfaceVariant")))
     }
 
     // MARK: Links

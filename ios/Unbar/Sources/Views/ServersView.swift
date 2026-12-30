@@ -63,6 +63,10 @@ struct ServersView: View {
     // subscription row; cleared when the sheet opens for adding.
     @State var editingSubscriptionId: UUID?
     @State var showSubscriptionConfirm = false
+    /// Collapsible Subscription menu (1.1.0): collapsed, only the
+    /// banner header shows; expanded, the auto-update switch and the
+    /// subscription rows. Starts collapsed.
+    @State var subscriptionExpanded = false
     @State var exportingServer: Server?
     @State var testingId: UUID?
     @State var autoSelecting = false
@@ -394,11 +398,13 @@ struct ServersView: View {
         Group {
             if !subscriptions.subscriptions.isEmpty {
                 subscriptionCard
+                if subscriptionExpanded {
                 ForEach(subscriptions.subscriptions) { sub in
                     subscriptionRow(sub)
                         .padding(UnbarRadius.cardPadding)
                         .background(Color("Surface"))
                         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+                }
                 }
             }
         }
@@ -409,21 +415,33 @@ struct ServersView: View {
     /// auto-update toggle row.
     var subscriptionCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 8) {
-                Image(systemName: "book")
-                    .foregroundColor(Palette.shared.accent)
-                Text(loc.tr("subscription.title"))
-                    .font(.system(size: 16, weight: .bold))
-                Spacer()
-                subscriptionStatusView
+            Button(action: { subscriptionExpanded.toggle() }) {
+                HStack(alignment: .center, spacing: 8) {
+                    Image(systemName: "book")
+                        .foregroundColor(Palette.shared.accent)
+                    Text(loc.tr("subscription.title"))
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(Color("Ink"))
+                    Spacer()
+                    subscriptionStatusView
+                    Image(systemName: subscriptionExpanded
+                        ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Color("Muted"))
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(ScaleOnPressStyle())
+            .accessibility(label: Text(loc.tr("subscription.title")))
             if let errorMessage = subscriptionErrorMessage {
                 Text(errorMessage)
                     .font(.footnote)
                     .foregroundColor(Palette.shared.accent)
             }
-            TCPModeSwitchRow(label: loc.tr("subscription.auto_update"),
-                             isOn: $settings.autoUpdateSubscriptions)
+            if subscriptionExpanded {
+                TCPModeSwitchRow(label: loc.tr("subscription.auto_update"),
+                                 isOn: $settings.autoUpdateSubscriptions)
+            }
         }
         .padding(UnbarRadius.cardPadding)
         .background(Color("Surface"))

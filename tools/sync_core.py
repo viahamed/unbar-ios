@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Keep the shared Go core in sync with the Android repository.
 
-`core/` and `third_party/soar/` in this repository are byte-identical
-copies of the same directories in viahamed/unbar (the Android app);
-`core/go.mod` resolves its Soar dependency through
-`replace github.com/getlantern/soar => ../third_party/soar`, so the
-vendored copy must be present for the core to build at all.
+`core/`, `third_party/soar/` and `third_party/psiphon-dtls/` in this
+repository are byte-identical copies of the same directories in
+viahamed/unbar (the Android app); `core/go.mod` resolves its Soar
+dependency through
+`replace github.com/getlantern/soar => ../third_party/soar` and the
+Psiphon-patched pion/dtls through
+`replace github.com/pion/dtls/v2 => ../third_party/psiphon-dtls`, so
+both vendored copies must be present for the core to build at all.
 
 The committed manifest `tools/core-manifest.sha256` records the
-SHA-256 of every file under `core/` and `third_party/soar/`. Modes:
+SHA-256 of every file under `core/`, `third_party/soar/` and
+`third_party/psiphon-dtls/`. Modes:
 
   python3 tools/sync_core.py --check
       Verify the working tree against the manifest (default mode).
@@ -20,7 +24,8 @@ SHA-256 of every file under `core/` and `third_party/soar/`. Modes:
       after an intentional core update, and commit the result.
 
   python3 tools/sync_core.py --sync [--from ../unbar]
-      Replace `core/` and `third_party/soar/` with the copies from a
+      Replace `core/`, `third_party/soar/` and
+      `third_party/psiphon-dtls/` with the copies from a
       sibling checkout of viahamed/unbar (default: ../unbar next to
       this repository), then regenerate the manifest. Files that exist
       only here are deleted, so the result is byte-identical to the
@@ -40,7 +45,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, "tools", "core-manifest.sha256")
-TREES = ("core", os.path.join("third_party", "soar"))
+TREES = ("core", os.path.join("third_party", "soar"),
+         os.path.join("third_party", "psiphon-dtls"))
 SKIP_DIRS = {".git", "__pycache__"}
 SKIP_FILES = {".DS_Store"}
 # The Android build leaves a sources jar in core/; iOS does not use it
@@ -92,7 +98,8 @@ def read_manifest():
 def write_manifest():
     hashes = current_hashes(ROOT)
     if not hashes:
-        print("error: no files under core/ or third_party/soar/", file=sys.stderr)
+        print("error: no files under core/, third_party/soar/ or "
+              "third_party/psiphon-dtls/", file=sys.stderr)
         return 1
     with open(MANIFEST, "w", encoding="utf-8", newline="\n") as f:
         for rel in sorted(hashes):
@@ -123,7 +130,8 @@ def check():
         print("If this change is intentional, sync from viahamed/unbar "
               "(--sync) or regenerate the manifest (--write-manifest).")
         return 1
-    print("ok: core/ + third_party/soar match the manifest (%d files)"
+    print("ok: core/ + third_party/soar + third_party/psiphon-dtls "
+          "match the manifest (%d files)"
           % len(expected))
     return 0
 
@@ -151,7 +159,8 @@ def check_sibling(args):
                      else "only in sibling" if rel not in mine else "differs")
             print("  %s (%s)" % (rel, state))
         return 1
-    print("ok: core/ + third_party/soar identical to %s (%d files)"
+    print("ok: core/ + third_party/soar + third_party/psiphon-dtls "
+          "identical to %s (%d files)"
           % (src, len(mine)))
     return 0
 
@@ -185,7 +194,8 @@ def main():
     group.add_argument("--write-manifest", action="store_true",
                        help="regenerate tools/core-manifest.sha256")
     group.add_argument("--sync", action="store_true",
-                       help="copy core/ + third_party/soar from the sibling "
+                       help="copy core/ + third_party/soar + "
+                            "third_party/psiphon-dtls from the sibling "
                             "viahamed/unbar checkout, then regenerate the manifest")
     group.add_argument("--check-sibling", action="store_true",
                        help="report drift vs the sibling checkout, change nothing")
