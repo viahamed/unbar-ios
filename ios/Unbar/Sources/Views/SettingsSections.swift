@@ -889,6 +889,16 @@ var appearanceSection: some View {
                     settings.appearance = .dark
                 }
             }
+            // High contrast (1.1.1): its own row, the label is long in
+            // both languages. iOS 17+ only (see ThemeManager).
+            if ThemeManager.highContrastAvailable {
+                HStack(spacing: 8) {
+                    choiceChip(loc.tr("settings.appearance_high_contrast"),
+                               selected: settings.appearance == .highContrast, role: .accent) {
+                        settings.appearance = .highContrast
+                    }
+                }
+            }
         }
         // Personalization: the two palette colours. Each circle
         // opens its picker; reset returns both to the Unbar colours.

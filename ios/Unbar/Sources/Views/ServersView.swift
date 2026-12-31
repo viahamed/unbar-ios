@@ -140,6 +140,9 @@ struct ServersView: View {
             // Cloud theme: page background behind the cards.
             .background(Color("AppBackground").edgesIgnoringSafeArea(.all))
             .navigationBarTitle(loc.tr("servers.title"), displayMode: .large)
+            // 1.1.1: the Unbar logo in the top bar, like Home (the
+            // large title stays under it).
+            .navigationBarItems(leading: UnbarLogoView().frame(height: 38))
             .sheet(isPresented: $showingAdd) {
                 addSheet
                     .environmentObject(settings)
@@ -233,6 +236,22 @@ struct ServersView: View {
                 }
             }
             .buttonStyle(ScaleOnPressStyle())
+            // VoiceOver: the chosen server reads as selected, and the
+            // card's own buttons are also offered as actions on it
+            // (swipe up/down), like Android's TalkBack custom actions.
+            .accessibility(addTraits: active ? [.isSelected] : [])
+            .accessibilityAction(named: Text(loc.tr("servers.test"))) {
+                if testingId == nil { test(server) }
+            }
+            .accessibilityAction(named: Text(loc.tr("servers.export_config"))) {
+                exportingServer = server
+            }
+            .accessibilityAction(named: Text(loc.tr("common.edit"))) {
+                editingServer = server
+            }
+            .accessibilityAction(named: Text(loc.tr("common.delete"))) {
+                alert = .deleteServer(server)
+            }
             Divider()
                 .padding(.top, 8)
             HStack(alignment: .center, spacing: 0) {
@@ -326,6 +345,7 @@ struct ServersView: View {
         .padding(22)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.outer)
     }
 
     // MARK: - Alerts
@@ -404,6 +424,7 @@ struct ServersView: View {
                         .padding(UnbarRadius.cardPadding)
                         .background(Color("Surface"))
                         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+                        .hcOutline(cornerRadius: UnbarRadius.outer)
                 }
                 }
             }

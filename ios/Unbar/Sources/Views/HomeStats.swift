@@ -99,6 +99,28 @@ var qualityStatView: some View {
     .frame(height: statCardHeight)
     .background(Color("Surface"))
     .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+    .hcOutline(cornerRadius: UnbarRadius.outer)
+    // VoiceOver: "Connection quality, Good, 4 of 5 bars" (the bars
+    // alone say nothing to a screen reader).
+    .accessibilityElement(children: .ignore)
+    .accessibility(label: Text(loc.tr("home.connection_quality")))
+    .accessibility(value: Text(qualitySpoken))
+}
+
+/// The quality bars in words, for VoiceOver (Android a11y_quality_*).
+var qualitySpoken: String {
+    guard vpn.isConnected, let score = stats.qualityScore else {
+        return loc.tr("a11y.no_value")
+    }
+    let lit = qualityBars(for: score)
+    let word: String
+    switch lit {
+    case 5: word = loc.tr("a11y.quality_excellent")
+    case 4: word = loc.tr("a11y.quality_good")
+    case 3: word = loc.tr("a11y.quality_fair")
+    default: word = loc.tr("a11y.quality_poor")
+    }
+    return loc.tr("a11y.quality_value", word, lit)
 }
 
 func qualityBars(for score: Int) -> Int {
@@ -164,6 +186,11 @@ var scanResolversCard: some View {
             scanStepConnector
             scanStepNode(scanStage3State)
         }
+        // VoiceOver: the stepper as one "Scan progress" element whose
+        // value names the current step.
+        .accessibilityElement(children: .ignore)
+        .accessibility(label: Text(loc.tr("a11y.scan_progress")))
+        .accessibility(value: Text(scanStepSpoken))
     }
     .padding(.horizontal, 12)
     .padding(.vertical, 10)
@@ -171,6 +198,7 @@ var scanResolversCard: some View {
     .frame(height: statCardHeight)
     .background(Color("Surface"))
     .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+    .hcOutline(cornerRadius: UnbarRadius.outer)
 }
 
 /// True once a scan has completed (or the tunnel already has
@@ -200,6 +228,15 @@ var scanStage2State: ScanStepState {
 
 var scanStage3State: ScanStepState {
     scanCompleted ? .done : .pending
+}
+
+/// The current scan step in words (Android a11y_scan_*).
+var scanStepSpoken: String {
+    if scanStage3State == .done { return loc.tr("a11y.scan_done") }
+    if scanStage2State == .active { return loc.tr("a11y.scan_verifying") }
+    if scanStage1State == .active { return loc.tr("a11y.scan_testing") }
+    if scanStage1State == .done { return loc.tr("a11y.scan_verifying") }
+    return loc.tr("a11y.scan_idle")
 }
 
 var scanStepConnector: some View {

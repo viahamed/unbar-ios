@@ -1,4 +1,4 @@
-// ThemeManager.swift — manual light/dark/system appearance.
+// ThemeManager.swift — manual light/dark/system/high-contrast appearance.
 //
 // Unbar applies the choice through the key window's
 // `overrideUserInterfaceStyle` (rather than `.preferredColorScheme`),
@@ -18,11 +18,26 @@ public final class ThemeManager: ObservableObject {
 
     private init() {}
 
+    /// High contrast needs iOS 17 to force the high-contrast trait
+    /// on the app's scenes (so the asset catalog's high-contrast
+    /// colours apply everywhere). Older iOS hides the choice and
+    /// treats a restored High contrast setting as Light.
+    public static var highContrastAvailable: Bool {
+        if #available(iOS 17.0, *) { return true }
+        return false
+    }
+
+    /// True while the High contrast theme is in effect.
+    public var isHighContrast: Bool {
+        appearance == .highContrast && Self.highContrastAvailable
+    }
+
     public var interfaceStyle: UIUserInterfaceStyle {
         switch appearance {
         case .system:
             return .unspecified
-        case .light:
+        case .light, .highContrast:
+            // High contrast is always light-based (Android).
             return .light
         case .dark:
             return .dark
@@ -35,18 +50,43 @@ public final class ThemeManager: ObservableObject {
     /// turn later.
     public func apply(to window: UIWindow) {
         window.overrideUserInterfaceStyle = interfaceStyle
+        applyContrast(to: window.windowScene)
+        Palette.shared.highContrast = isHighContrast
     }
 
     public func apply() {
         let style = interfaceStyle
+        let highContrast = isHighContrast
         DispatchQueue.main.async {
+            if Palette.shared.highContrast != highContrast {
+                Palette.shared.highContrast = highContrast
+            }
             // connectedScenes (iOS 13+) instead of the deprecated
             // UIApplication.shared.windows.
-            let windows = UIApplication.shared.connectedScenes
+            let scenes = UIApplication.shared.connectedScenes
                 .compactMap { $0 as? UIWindowScene }
-                .flatMap { $0.windows }
-            for window in windows {
-                window.overrideUserInterfaceStyle = style
+            for scene in scenes {
+                self.applyContrast(to: scene)
+                for window in scene.windows {
+                    window.overrideUserInterfaceStyle = style
+                }
+            }
+        }
+    }
+
+    /// High contrast forces the scene's accessibility-contrast trait
+    /// to high (iOS 17+), so every named colour picks its
+    /// high-contrast variant (black text and outlines on white) and
+    /// SwiftUI's colorSchemeContrast reads .increased. Any other
+    /// theme removes the override, so the phone's own Increase
+    /// Contrast setting is honoured as before.
+    private func applyContrast(to scene: UIWindowScene?) {
+        guard let scene = scene else { return }
+        if #available(iOS 17.0, *) {
+            if isHighContrast {
+                scene.traitOverrides.accessibilityContrast = .high
+            } else if scene.traitOverrides.contains(UITraitAccessibilityContrast.self) {
+                scene.traitOverrides.remove(UITraitAccessibilityContrast.self)
             }
         }
     }

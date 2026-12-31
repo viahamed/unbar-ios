@@ -99,6 +99,12 @@ struct StatCard: View {
         .frame(height: statCardHeight)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.outer)
+        // VoiceOver: one element, "Download, 1.2 kilobytes per
+        // second" (Android: clearAndSetSemantics with spokenValue).
+        .accessibilityElement(children: .ignore)
+        .accessibility(label: Text(title))
+        .accessibility(value: Text(A11y.spokenValue(value)))
     }
 }
 
@@ -148,20 +154,31 @@ struct TCPModeSwitch: View {
     @ObservedObject private var palette = Palette.shared
     @Environment(\.colorScheme) private var colorScheme
 
-    init(isOn: Binding<Bool>, role: PaletteRole = .main) {
+    /// What VoiceOver calls the switch (the setting it changes).
+    var accessibilityName: String?
+
+    init(isOn: Binding<Bool>, role: PaletteRole = .main,
+         accessibilityName: String? = nil) {
         self._isOn = isOn
         self.role = role
+        self.accessibilityName = accessibilityName
     }
 
     private static let offTrack = Color(red: 0xE3 / 255, green: 0xE7 / 255, blue: 0xEA / 255)
     private static let offBorder = Color(red: 0xC9 / 255, green: 0xD2 / 255, blue: 0xDA / 255)
     private static let offTrackDark = Color(red: 0x2B / 255, green: 0x36 / 255, blue: 0x46 / 255)
     private static let offBorderDark = Color(red: 0x46 / 255, green: 0x54 / 255, blue: 0x69 / 255)
+    private static let offTrackHc = Color(red: 0x76 / 255, green: 0x76 / 255, blue: 0x76 / 255)
 
     var body: some View {
         let dark = colorScheme == .dark
-        let track = isOn ? palette.color(role) : (dark ? Self.offTrackDark : Self.offTrack)
-        let border = isOn ? palette.color(role) : (dark ? Self.offBorderDark : Self.offBorder)
+        // High contrast: grey off track (4.5:1 against the white card
+        // and thumb) with a black border (Android UnbarSwitchOff*Hc).
+        let hc = palette.highContrast
+        let track = isOn ? palette.color(role)
+            : (hc ? Self.offTrackHc : (dark ? Self.offTrackDark : Self.offTrack))
+        let border = isOn ? palette.color(role)
+            : (hc ? Color.black : (dark ? Self.offBorderDark : Self.offBorder))
         return Button(action: { isOn.toggle() }) {
             ZStack(alignment: .leading) {
                 Capsule()
@@ -182,7 +199,11 @@ struct TCPModeSwitch: View {
             .environment(\.layoutDirection, .leftToRight)
         }
         .buttonStyle(ScaleOnPressStyle())
-        .accessibility(label: Text(isOn ? "On" : "Off"))
+        // VoiceOver: named by its row (or the caller), state as the
+        // value in the app language (was a fixed English "On"/"Off"
+        // label).
+        .accessibility(label: Text(accessibilityName ?? LocalizationManager.shared.tr("a11y.switch")))
+        .accessibility(value: Text(A11y.onOff(isOn)))
     }
 }
 
@@ -243,7 +264,7 @@ struct TCPModeSwitchRow: View {
                 Text(label)
             }
             Spacer()
-            TCPModeSwitch(isOn: $isOn, role: role)
+            TCPModeSwitch(isOn: $isOn, role: role, accessibilityName: label)
         }
     }
 }
@@ -401,6 +422,8 @@ struct UnbarChip: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(ScaleOnPressStyle())
+        // VoiceOver reads the chosen chip as selected.
+        .accessibility(addTraits: selected ? [.isSelected] : [])
     }
 }
 
@@ -449,8 +472,12 @@ struct UnbarLogoView: View {
             HStack(spacing: 0) {
                 Text("Un")
                     .foregroundColor(palette.main)
+                // High contrast keeps the logo orange: a logo is
+                // brand art (Android brandVectorResource themedMain).
                 Text("bar")
-                    .foregroundColor(palette.accent)
+                    .foregroundColor(palette.highContrast
+                                     ? Palette.brandAccentLight.color
+                                     : palette.accent)
             }
             .font(.system(size: 24, weight: .heavy))
             .lineLimit(1)

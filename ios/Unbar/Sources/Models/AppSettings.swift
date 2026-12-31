@@ -16,6 +16,11 @@ public enum AppearanceChoice: String, Codable, CaseIterable {
     case system
     case light
     case dark
+    // High contrast (1.1.1, low vision): a light-based theme with
+    // pure black text and outlined cards. Always light, never follows
+    // the system dark mode. Appended last so stored values of the
+    // other choices and older backups keep their meaning.
+    case highContrast
 }
 
 /// In-app language. `.system` follows the device language when it is

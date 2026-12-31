@@ -1,7 +1,7 @@
 # Unbar — iOS app
 
 SwiftUI app + Network Extension + WidgetKit extension for iOS 14 and
-later (version 1.1.0, build 135). It uses the same shared Go core as
+later (version 1.1.2, build 139). It uses the same shared Go core as
 the Android app (`../core`, with the vendored Soar fork in
 `../third_party/soar`), compiled with gomobile as an `.xcframework`.
 `../core` and `../third_party/soar` are byte-identical to the Android
@@ -15,9 +15,23 @@ certificate, provisioning profiles). Custom main/accent colours are
 implemented in code through the two-layer palette, likewise not yet
 device-verified. The app is not on the App Store or TestFlight.
 
-Version 1.1.0 syncs the app with Android 1.1.0: Psiphon inside the
+Version 1.1.2 syncs the app with Android 1.1.2: the shared core with
+Soar v0.2.7 (server-side changes, wire unchanged), and the 1.1.1 app
+changes as far as iOS allows — VoiceOver labels, values, actions and
+connection announcements (`Unbar/Sources/Views/A11y.swift`), a High
+contrast theme (iOS 17+: forces the scene's accessibility-contrast
+trait to high so the asset catalog's high-contrast colours apply, and
+the palette drops custom colours; on older iOS the choice is hidden),
+the logo in the Servers and Settings top bars, "Fastest" as the name of
+Psiphon's default exit, the logo orange #F7853A in the dark theme too,
+and Guide text updates. Android's fade of the top and bottom bars while
+scrolling is not ported (the iOS bars are already see-through over the
+content). The phone's own Increase Contrast setting also picks the
+high-contrast named colours in light mode.
+
+Version 1.1.0 synced the app with Android 1.1.0: Psiphon inside the
 Unbar tunnel (TCP only, fail-closed, off by default, Show on Home on
-by default, Auto (fastest) as the default exit), 2,635 built-in
+by default, Fastest as the default exit), 2,635 built-in
 resolvers with a stored pool of at most 96, a collapsible
 Subscription card, faster connect, the fuller Network test (forged
 DNS answers and direct TCP/443), and scrubbed log copy/share. Like
@@ -265,8 +279,8 @@ domains), MTU 1500.
   (iOS 15) and `NavigationStack` (iOS 16) are still avoided. Resolver
   import uses `.fileImporter` (iOS 14) with security-scoped access.
 * Version: `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` are build
-  settings set in `tools/generate_project.py` for all targets (1.1.0,
-  build 135); the Info.plists read them.
+  settings set in `tools/generate_project.py` for all targets (1.1.2,
+  build 139); the Info.plists read them.
 * The app lifecycle is `UIApplicationDelegate` + `UISceneDelegate`
   with a `UIHostingController` (the delegate pattern, kept for the
   shared scene handling).

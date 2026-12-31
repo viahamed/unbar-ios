@@ -136,6 +136,12 @@ final class Palette: ObservableObject {
     /// The user's replacements; nil = the Unbar default for the role.
     @Published var customMain: RGBColor?
     @Published var customAccent: RGBColor?
+    /// High contrast theme (1.1.1, Android AppThemeMode.HIGH_CONTRAST)
+    /// is active; set by ThemeManager. Custom colours are ignored
+    /// there: main is the logo blue #1A5BAA (white on it) and the
+    /// accent foreground role is pure black (orange is never a thin
+    /// foreground on white), like Android's highContrastColors().
+    @Published var highContrast = false
 
     private init() {}
 
@@ -144,9 +150,16 @@ final class Palette: ObservableObject {
     static let brandMainLight = RGBColor(0x1A, 0x5B, 0xAA)
     static let brandMainDark = RGBColor(0x6E, 0x9F, 0xDB)
     static let brandAccentLight = RGBColor(0xF7, 0x85, 0x3A)
-    static let brandAccentDark = RGBColor(0xF7, 0x95, 0x4A)
+    // Logo orange #F7853A in both themes (1.1.1: the dark theme used
+    // the lighter #F7954A, not a logo colour).
+    static let brandAccentDark = RGBColor(0xF7, 0x85, 0x3A)
+
+    static let highContrastAccent = RGBColor(0, 0, 0)
 
     func rgb(_ role: PaletteRole, dark: Bool) -> RGBColor {
+        if highContrast {
+            return role == .main ? Self.brandMainLight : Self.highContrastAccent
+        }
         switch role {
         case .main:
             return customMain ?? (dark ? Self.brandMainDark : Self.brandMainLight)
@@ -156,7 +169,8 @@ final class Palette: ObservableObject {
     }
 
     func isCustom(_ role: PaletteRole) -> Bool {
-        role == .main ? customMain != nil : customAccent != nil
+        if highContrast { return false }
+        return role == .main ? customMain != nil : customAccent != nil
     }
 
     /// A dynamic colour: the custom value exactly in both themes,
@@ -164,10 +178,13 @@ final class Palette: ObservableObject {
     private func dynamic(_ role: PaletteRole,
                          _ pick: @escaping (RGBColor) -> UIColor) -> UIColor {
         let custom = role == .main ? customMain : customAccent
+        let highContrast = self.highContrast
         return UIColor { traits in
             let dark = traits.userInterfaceStyle == .dark
             let rgb: RGBColor
-            if let custom = custom {
+            if highContrast {
+                rgb = role == .main ? Self.brandMainLight : Self.highContrastAccent
+            } else if let custom = custom {
                 rgb = custom
             } else if role == .main {
                 rgb = dark ? Self.brandMainDark : Self.brandMainLight

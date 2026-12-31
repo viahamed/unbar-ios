@@ -201,6 +201,10 @@
 				fileRef = DCECBB2153FB3E9BA2F6973A;
 				isa = PBXBuildFile;
 			};
+		8468A2771EED32968D548B5D /* A11y.swift */ = {
+				fileRef = 5D77D86588D478A0F5542F9F;
+				isa = PBXBuildFile;
+			};
 		86D6D928E2EB3A534FBC0E4E /* resource:widget-privacy */ = {
 				fileRef = 088D8AB7C7B58CDF074A2E9E;
 				isa = PBXBuildFile;
@@ -608,6 +612,12 @@
 				path = ContentView.swift;
 				sourceTree = "<group>";
 			};
+		5D77D86588D478A0F5542F9F /* A11y.swift */ = {
+				isa = PBXFileReference;
+				lastKnownFileType = sourcecode.swift;
+				path = A11y.swift;
+				sourceTree = "<group>";
+			};
 		5E1199CD92E2C18BA92BEC55 /* ResolverImportView.swift */ = {
 				isa = PBXFileReference;
 				lastKnownFileType = sourcecode.swift;
@@ -953,6 +963,7 @@
 			};
 		51D35BD903AF21967A1C047A /* Views */ = {
 				children = (
+					5D77D86588D478A0F5542F9F,
 					7F6CCCF463DE81D183DF4F0A,
 					EB126942691AF4E14F6A6155,
 					8BE1870DF842567DD5CEAE00,
@@ -1260,6 +1271,7 @@
 					07043D74E4541C97E89E990E,
 					FF4172BA9783F472ABD21EFD,
 					479DD8931A4F33DFC8BCFCCF,
+					8468A2771EED32968D548B5D,
 					EF0EA1F5E2E20CA0A24A58D4,
 					B5172E17D29C8ED0557EE8E3,
 					51207140355F119DFAA509A7,
@@ -1358,7 +1370,7 @@
 					ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 					CODE_SIGN_ENTITLEMENTS = Unbar/Unbar.entitlements;
 					CODE_SIGN_STYLE = Automatic;
-					CURRENT_PROJECT_VERSION = 135;
+					CURRENT_PROJECT_VERSION = 139;
 					FRAMEWORK_SEARCH_PATHS = (
 						"$(inherited)",
 						"$(PROJECT_DIR)",
@@ -1369,7 +1381,7 @@
 						"$(inherited)",
 						"@executable_path/Frameworks",
 					);
-					MARKETING_VERSION = 1.1.0;
+					MARKETING_VERSION = 1.1.2;
 					OTHER_LDFLAGS = (
 						"$(inherited)",
 						"-weak_framework",
@@ -1394,7 +1406,7 @@
 					APPLICATION_EXTENSION_API_ONLY = YES;
 					CODE_SIGN_ENTITLEMENTS = UnbarTunnel/UnbarTunnel.entitlements;
 					CODE_SIGN_STYLE = Automatic;
-					CURRENT_PROJECT_VERSION = 135;
+					CURRENT_PROJECT_VERSION = 139;
 					FRAMEWORK_SEARCH_PATHS = (
 						"$(inherited)",
 						"$(PROJECT_DIR)",
@@ -1406,7 +1418,7 @@
 						"@executable_path/Frameworks",
 						"@executable_path/../../Frameworks",
 					);
-					MARKETING_VERSION = 1.1.0;
+					MARKETING_VERSION = 1.1.2;
 					PRODUCT_BUNDLE_IDENTIFIER = org.breakthebarriers.unbar.UnbarTunnel;
 					PRODUCT_NAME = "$(TARGET_NAME)";
 					SKIP_INSTALL = YES;
@@ -1426,7 +1438,7 @@
 					ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 					CODE_SIGN_ENTITLEMENTS = Unbar/Unbar.entitlements;
 					CODE_SIGN_STYLE = Automatic;
-					CURRENT_PROJECT_VERSION = 135;
+					CURRENT_PROJECT_VERSION = 139;
 					FRAMEWORK_SEARCH_PATHS = (
 						"$(inherited)",
 						"$(PROJECT_DIR)",
@@ -1437,7 +1449,7 @@
 						"$(inherited)",
 						"@executable_path/Frameworks",
 					);
-					MARKETING_VERSION = 1.1.0;
+					MARKETING_VERSION = 1.1.2;
 					OTHER_LDFLAGS = (
 						"$(inherited)",
 						"-weak_framework",
@@ -1484,7 +1496,7 @@
 					APPLICATION_EXTENSION_API_ONLY = YES;
 					CODE_SIGN_ENTITLEMENTS = UnbarTunnel/UnbarTunnel.entitlements;
 					CODE_SIGN_STYLE = Automatic;
-					CURRENT_PROJECT_VERSION = 135;
+					CURRENT_PROJECT_VERSION = 139;
 					FRAMEWORK_SEARCH_PATHS = (
 						"$(inherited)",
 						"$(PROJECT_DIR)",
@@ -1496,7 +1508,7 @@
 						"@executable_path/Frameworks",
 						"@executable_path/../../Frameworks",
 					);
-					MARKETING_VERSION = 1.1.0;
+					MARKETING_VERSION = 1.1.2;
 					PRODUCT_BUNDLE_IDENTIFIER = org.breakthebarriers.unbar.UnbarTunnel;
 					PRODUCT_NAME = "$(TARGET_NAME)";
 					SKIP_INSTALL = YES;
@@ -1516,7 +1528,7 @@
 					ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 					CODE_SIGN_ENTITLEMENTS = UnbarWidget/UnbarWidget.entitlements;
 					CODE_SIGN_STYLE = Automatic;
-					CURRENT_PROJECT_VERSION = 135;
+					CURRENT_PROJECT_VERSION = 139;
 					INFOPLIST_FILE = UnbarWidget/Info.plist;
 					IPHONEOS_DEPLOYMENT_TARGET = 14.0;
 					LD_RUNPATH_SEARCH_PATHS = (
@@ -1524,7 +1536,7 @@
 						"@executable_path/Frameworks",
 						"@executable_path/../../Frameworks",
 					);
-					MARKETING_VERSION = 1.1.0;
+					MARKETING_VERSION = 1.1.2;
 					OTHER_LDFLAGS = (
 						"$(inherited)",
 						"-weak_framework",
@@ -1564,7 +1576,7 @@
 					ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 					CODE_SIGN_ENTITLEMENTS = UnbarWidget/UnbarWidget.entitlements;
 					CODE_SIGN_STYLE = Automatic;
-					CURRENT_PROJECT_VERSION = 135;
+					CURRENT_PROJECT_VERSION = 139;
 					INFOPLIST_FILE = UnbarWidget/Info.plist;
 					IPHONEOS_DEPLOYMENT_TARGET = 14.0;
 					LD_RUNPATH_SEARCH_PATHS = (
@@ -1572,7 +1584,7 @@
 						"@executable_path/Frameworks",
 						"@executable_path/../../Frameworks",
 					);
-					MARKETING_VERSION = 1.1.0;
+					MARKETING_VERSION = 1.1.2;
 					OTHER_LDFLAGS = (
 						"$(inherited)",
 						"-weak_framework",

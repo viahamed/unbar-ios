@@ -55,6 +55,7 @@ struct HistoryView: View {
         .padding(16)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.outer)
         .accessibilityElement(children: .combine)
     }
 
@@ -99,6 +100,7 @@ struct HistoryView: View {
         .padding(14)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.outer)
         .accessibilityElement(children: .combine)
     }
 

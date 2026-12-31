@@ -1,6 +1,6 @@
 # Unbar privacy note (iOS)
 
-This note describes Unbar for iOS **1.1.0** (build 135).
+This note describes Unbar for iOS **1.1.2** (build 139).
 
 Unbar is a DNS-tunnel VPN client. There is no account, no sign-up, no
 user ID, and no built-in server: you only connect to a server you

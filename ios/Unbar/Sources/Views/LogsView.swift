@@ -126,6 +126,7 @@ struct LogsView: View {
         .padding(14)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.outer)
         // Log text is English, numbers and addresses: left-to-right
         // even in the Persian locale.
         .environment(\.layoutDirection, .leftToRight)

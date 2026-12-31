@@ -102,6 +102,9 @@ var body: some View {
             }
         }
         .navigationBarTitle(loc.tr("settings.title"), displayMode: .large)
+        // 1.1.1: the Unbar logo in the top bar, like Home (the large
+        // title stays under it).
+        .navigationBarItems(leading: UnbarLogoView().frame(height: 38))
         .onAppear {
             socksPortText = "\(settings.socksPort)"
             socksPassword = KeychainHelper.shared.socksPassword()

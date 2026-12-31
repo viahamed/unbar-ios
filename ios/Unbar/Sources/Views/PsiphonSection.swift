@@ -4,11 +4,11 @@
 // HomeScreen.kt) and PsiphonStatus.kt.
 //
 // Traffic exits from another country through Psiphon, which itself
-// connects only inside the Unbar tunnel. Default off; Auto
-// (fastest) is the default exit; the country list auto-updates from
+// connects only inside the Unbar tunnel. Default off; Fastest
+// is the default exit; the country list auto-updates from
 // the core's reported egress regions (usable servers only — a
 // country with none stays hidden until it gets one, and a chosen
-// country that disappears falls back to Auto in StatsStore).
+// country that disappears falls back to Fastest in StatsStore).
 // Turning it on, off, or changing country applies live: the setting
 // is saved to the App Group snapshot, then PsiphonMessage.apply
 // tells the extension to hand it to the running core.
@@ -16,8 +16,7 @@
 // The strings live here in FA/EN pairs instead of Localizable.strings
 // (this change's file scope is Swift only); they are Android's
 // psiphon_* / tutorial strings verbatim, except the connecting line,
-// which takes the colon form («در حال اتصال به سایفون: خودکار
-// (سریع‌ترین)…») so the country never reads as a second parenthesis.
+// which takes the colon form («در حال اتصال به سایفون: آلمان…») so the country never reads as a second parenthesis.
 
 import SwiftUI
 
@@ -38,7 +37,7 @@ enum PsiphonStrings {
         text("کشور خروجی", "Exit country", loc)
     }
     static func auto(_ loc: LocalizationManager) -> String {
-        text("خودکار (سریع‌ترین)", "Auto (fastest)", loc)
+        text("سریع‌ترین", "Fastest", loc)
     }
     static func regionsEmpty(_ loc: LocalizationManager) -> String {
         text("لیست کشورها بعد از اولین اتصال با سایفون روشن می‌رسد.",
@@ -73,8 +72,8 @@ enum PsiphonStrings {
     /// Guide (Android tutorial_settings_psiphon / tutorial_home_psiphon).
     static func guideSettingsTitle(_ loc: LocalizationManager) -> String { title(loc) }
     static func guideSettingsBody(_ loc: LocalizationManager) -> String {
-        text("با سایفون روشن، ترافیک از خودکار (سریع‌ترین) که پیش‌فرض است، یا کشوری که انتخاب می‌کنید بیرون می‌رود. لیست کشورها خودکار به‌روز می‌شود. کشوری که سرور قابل استفاده ندارد پنهان می‌ماند تا وقتی سرور بگیرد؛ اگر کشور انتخابی‌تان از لیست حذف شود، سایفون به خودکار برمی‌گردد. کارت صفحهٔ اصلی آن وقت آی‌پی و کشور خروجی سایفون را نشان می‌دهد. تا سایفون وصل نشود، ترافیک نگه داشته می‌شود و بدون آن بیرون نمی‌رود. خود سایفون فقط از داخل تونل آنبار وصل می‌شود، پس اپراتور همچنان فقط DNS می‌بیند. اتصال دیرتر برقرار می‌شود و سرعت می‌تواند کمتر شود. وقتی خاموش است، آنبار دقیقاً مثل قبل کار می‌کند. سایت‌های ایرانی با آن گزینهٔ روشن همچنان مستقیم باز می‌شوند. سوییچ و کشور در صفحهٔ اصلی هم هستند؛ با «نمایش در صفحهٔ اصلی» در تنظیمات پنهانشان کنید.",
-             "With Psiphon on, traffic exits from Auto (fastest), the default, or the country you pick. The country list updates automatically. A country with no usable server is hidden until it gets one; if your chosen country disappears from the list, Psiphon returns to Auto. The Home card then shows Psiphon's exit IP and country. Until Psiphon connects, traffic is held and does not go out without it. Psiphon itself connects only inside the Unbar tunnel, so your operator still sees only DNS. Connecting takes longer and speed can drop. Off, Unbar works exactly as before. Iranian sites still open directly when that option is on. The switch and country also sit on Home; hide them with Show on Home in Settings.", loc)
+        text("با سایفون روشن، ترافیک از «سریع‌ترین» خروجی که پیش‌فرض است، یا کشوری که انتخاب می‌کنید بیرون می‌رود. لیست کشورها خودکار به‌روز می‌شود. کشوری که سرور قابل استفاده ندارد پنهان می‌ماند تا وقتی سرور بگیرد؛ اگر کشور انتخابی‌تان از لیست حذف شود، سایفون به «سریع‌ترین» برمی‌گردد. کارت صفحهٔ اصلی آن وقت آی‌پی و کشور خروجی سایفون را نشان می‌دهد. تا سایفون وصل نشود، ترافیک نگه داشته می‌شود و بدون آن بیرون نمی‌رود. خود سایفون فقط از داخل تونل آنبار وصل می‌شود، پس اپراتور همچنان فقط DNS می‌بیند. اتصال دیرتر برقرار می‌شود و سرعت می‌تواند کمتر شود. وقتی خاموش است، آنبار دقیقاً مثل قبل کار می‌کند. سایت‌های ایرانی با آن گزینهٔ روشن همچنان مستقیم باز می‌شوند. سوییچ و کشور در صفحهٔ اصلی هم هستند؛ با «نمایش در صفحهٔ اصلی» در تنظیمات پنهانشان کنید.",
+             "With Psiphon on, traffic exits from Fastest (the quickest exit), the default, or the country you pick. The country list updates automatically. A country with no usable server is hidden until it gets one; if your chosen country disappears from the list, Psiphon returns to Fastest. The Home card then shows Psiphon's exit IP and country. Until Psiphon connects, traffic is held and does not go out without it. Psiphon itself connects only inside the Unbar tunnel, so your operator still sees only DNS. Connecting takes longer and speed can drop. Off, Unbar works exactly as before. Iranian sites still open directly when that option is on. The switch and country also sit on Home; hide them with Show on Home in Settings.", loc)
     }
     static func guideHomeTitle(_ loc: LocalizationManager) -> String {
         text("سایفون در صفحهٔ اصلی", "Psiphon on Home", loc)
@@ -89,7 +88,7 @@ enum PsiphonStrings {
         text("برنامه \(version) · سایفون · GPL-3.0",
              "App \(version) · Psiphon · GPL-3.0", loc)
     }
-    static let aboutSoarChip = "Soar v0.2.6 · Apache-2.0"
+    static let aboutSoarChip = "Soar v0.2.7 · Apache-2.0"
 }
 
 /// Psiphon country name in the app language (Android
@@ -176,7 +175,7 @@ struct PsiphonCountrySelector: View {
 }
 
 /// The exit-country list, shared by Settings (expanded under the
-/// switch) and Home (expanded under the row): Auto (fastest) first,
+/// switch) and Home (expanded under the row): Fastest first,
 /// then every reported egress country, name + ISO tag in one aligned
 /// end column. Selected Auto sits in a neutral chip, a manual
 /// country in a filled accent chip, 8pt corners like every app chip,

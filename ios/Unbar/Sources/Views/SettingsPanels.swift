@@ -355,6 +355,7 @@ struct NetworkTestView: View {
                         .padding(12)
                         .background(Color("Surface"))
                         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.inner, style: .continuous))
+                        .hcOutline(cornerRadius: UnbarRadius.inner)
                 }
                 if let rows = model.result?.rows, !rows.isEmpty {
                     ForEach(rows, id: \.resolver) { row in
@@ -388,6 +389,7 @@ struct NetworkTestView: View {
             .padding(UnbarRadius.cardPadding)
             .background(Color("Surface"))
             .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+            .hcOutline(cornerRadius: UnbarRadius.outer)
     }
 
     private func verdictCard(_ r: NetTestResultModel) -> some View {
@@ -486,6 +488,7 @@ struct NetworkTestView: View {
         .padding(12)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.inner, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.inner)
     }
 
     // The core's per-query result codes, in the user's language.

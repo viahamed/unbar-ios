@@ -76,6 +76,7 @@ struct TutorialAccordion: View {
                 .padding(.vertical, 10)
                 .background(Color("Surface"))
                 .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+                .hcOutline(cornerRadius: UnbarRadius.outer)
         } else {
             content
         }

@@ -157,7 +157,7 @@
 "settings.mtu_auto" = "Auto";
 "settings.remembered_resolvers_title" = "Saved working resolvers";
 "settings.resolver_builtin" = "Built-in";
-"settings.resolver_builtin_note" = "Uses the built-in Iran IP ranges list.";
+"settings.resolver_builtin_note" = "Uses the built-in list of Iranian and public resolvers.";
 "settings.resolver_custom" = "Custom";
 "settings.resolvers_responding" = "Answering: %1$d";
 "settings.resolvers_spread_note" = "%1$d resolvers passed the check. Unbar uses the best of them and swaps in another when one stops working.";
@@ -219,7 +219,7 @@
 "tutorial.settings.answer_size.title" = "DNS answer size";
 "tutorial.settings.answer_size.body" = "Bigger is faster; smaller holds up better on weak or filtered networks. Auto starts safely, checks the sizes in between, and stays on the largest size that really gets through, up to 1232. Use 512 on a lossy network. On a good network, 1232 starts at the top and steps down by itself if large answers are dropped. Under Auto, Settings shows only the size that has really got through and stayed in use, never a size still being tested; it refreshes while Settings is open and connected. It applies on the next connect.";
 "tutorial.settings.resolvers.title" = "Resolvers";
-"tutorial.settings.resolvers.body" = "Resolvers are the DNS servers your traffic passes through. Built-in uses Unbar's own list and is right for most people; it remembers which resolvers worked on each network (your SIM or Wi-Fi), so reconnecting there is quicker. Custom uses only the resolvers you type in, and Import loads them with the Choose .txt file button from a .txt file of IPs and ranges, cleaned up for you. Custom and Import each keep their own saved resolvers after a scan and connect with the best of them first, like Built-in.";
+"tutorial.settings.resolvers.body" = "Resolvers are the DNS servers your traffic passes through. Built-in uses Unbar's own list of Iranian and public resolvers and is right for most people; it remembers which resolvers worked on each network (your SIM or Wi-Fi), so reconnecting there is quicker. Custom uses only the resolvers you type in, and Import loads them with the Choose .txt file button from a .txt file of IPs and ranges, cleaned up for you. Custom and Import each keep their own saved resolvers after a scan and connect with the best of them first, like Built-in.";
 "tutorial.settings.test_resolvers.title" = "Scan resolvers";
 "tutorial.settings.test_resolvers.body" = "Scan looks for resolvers that work on your network and saves the good ones. You can Pause, Resume or Stop it; Stop keeps what it found so far. Scan over: UDP is the default; UDP + TCP also keeps resolvers that only answer over TCP, and checks those that answer over both on TCP too, but takes longer. Each saved resolver shows how it worked: UDP in blue, TCP in orange, or both. In Custom and Import, the card shows how many resolvers your list has, warns if part of it was skipped, and lists the saved ones after a scan. Copy all copies the saved resolvers, one per line.";
 "tutorial.settings.proxy.title" = "Local proxy";
@@ -235,7 +235,7 @@
 "tutorial.settings.logs.title" = "Logs";
 "tutorial.settings.logs.body" = "If something goes wrong, the log helps the developer find out why. View logs shows connections, errors and what you did; Show details adds the technical lines. To report a problem: turn on Diagnostic logs, reproduce the problem, tap Copy and send the text. While Diagnostic logs are on, a logs button also appears at the top of Home. The log keeps the latest 500 lines. Turn Diagnostic logs off afterwards to save battery.";
 "tutorial.home.menu.title" = "Bottom menu";
-"tutorial.home.menu.body" = "Tap the menu at the bottom to open Home, Servers, Settings and About. It stays open while you move between pages; tap × on the right to close it.";
+"tutorial.home.menu.body" = "Tap the menu at the bottom to open Home, Servers, Settings and About. It stays open while you move between pages; tap × on the right to close it. The top bar shows the Unbar logo on Home, Servers and Settings.";
 "tutorial.home.status.title" = "Status card and connection";
 "tutorial.home.status.body" = "The big card at the top shows the server you use. Tap Connect at the bottom of the card to start; while it works it says Establishing DNS tunnel…. When the button reads Disconnect, you are connected; tap it to stop. If connecting fails, the card turns light orange. If you have no server yet, the card offers Add server instead.";
 "tutorial.home.server.title" = "Server and IP";
@@ -424,7 +424,7 @@
 "tutorial.settings.history.title" = "Connection history";
 "tutorial.settings.history.body" = "Your past sessions: which server, when, for how long and how much data. The top card shows this month's total.";
 "tutorial.settings.appearance.title" = "Appearance and language";
-"tutorial.settings.appearance.body" = "Choose the language (System, English or فارسی) and theme (System, Light or Dark). System follows your phone. Changes apply at once.";
+"tutorial.settings.appearance.body" = "Choose the language (System, English or فارسی) and theme (System, Light, Dark or High contrast). System follows your phone. High contrast is a light theme with black text and outlined cards, for easier reading (iOS 17 or later). Changes apply at once. Unbar also works with VoiceOver: buttons, switches and cards are read out with their names and states, and connection changes are announced.";
 "tutorial.settings.privacy.title" = "Privacy";
 "tutorial.settings.privacy.body" = "While connected in VPN mode, Unbar's own update and subscription checks go through the tunnel, so those sites see your server's IP, not yours. Networks are remembered only by a code made on your phone, never by name.";
 
@@ -560,3 +560,31 @@
 "toggle.confirm.disconnect_title" = "Disconnect Unbar?";
 "toggle.confirm.connect_message" = "A link asked to connect the VPN. Continue only if you tapped it yourself.";
 "toggle.confirm.disconnect_message" = "A link asked to disconnect the VPN. Your traffic will no longer be protected. Continue only if you tapped it yourself.";
+
+/* Accessibility (VoiceOver only; never shown on screen) and the High contrast theme (1.1.1) */
+"settings.appearance_high_contrast" = "High contrast";
+"a11y.on" = "On";
+"a11y.off" = "Off";
+"a11y.switch" = "Switch";
+"a11y.warning" = "Warning";
+"a11y.unit_bytes" = "%@ bytes";
+"a11y.unit_kb" = "%@ kilobytes";
+"a11y.unit_mb" = "%@ megabytes";
+"a11y.unit_gb" = "%@ gigabytes";
+"a11y.unit_tb" = "%@ terabytes";
+"a11y.per_second" = "%@ per second";
+"a11y.milliseconds" = "%@ milliseconds";
+"a11y.duration" = "%ld hours, %ld minutes, %ld seconds";
+"a11y.x_of_y" = "%@ of %@";
+"a11y.no_value" = "Not available";
+"a11y.quality_excellent" = "Excellent";
+"a11y.quality_good" = "Good";
+"a11y.quality_fair" = "Fair";
+"a11y.quality_poor" = "Poor";
+"a11y.quality_value" = "%@, %ld of 5 bars";
+"a11y.tab_position" = "Tab %ld of %ld";
+"a11y.scan_progress" = "Scan progress";
+"a11y.scan_idle" = "Not started";
+"a11y.scan_testing" = "Step 1 of 3: testing resolvers";
+"a11y.scan_verifying" = "Step 2 of 3: verifying working resolvers";
+"a11y.scan_done" = "Scan finished";

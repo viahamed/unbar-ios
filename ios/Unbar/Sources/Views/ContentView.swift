@@ -3,6 +3,7 @@
 // On launch an in-app splash shows first: the static Unbar logo, centred, with a small spinning circle below it, for at least 2000ms from the moment it first appears (matching Android). The system LaunchScreen.storyboard still shows before this.
 
 import SwiftUI
+import Combine
 
 struct ContentView: View {
     @ObservedObject private var palette = Palette.shared
@@ -85,6 +86,13 @@ var body: some View {
     }
     .onReceive(settings.$appearance) { appearance in
         ThemeManager.shared.appearance = appearance
+    }
+    // VoiceOver: announce each connection status change (Connecting,
+    // Protected, Not answering, Disconnected…) wherever the user is
+    // in the app — Android's polite live region on the status card.
+    // dropFirst: the current value replays on subscribe.
+    .onReceive(StatsStore.shared.$displayStatus.dropFirst()) { status in
+        A11y.announce(loc.tr(status.labelKey))
     }
     .onReceive(settings.$pendingImport) { server in
         // @Published replays its current value on subscribe, so a
@@ -298,6 +306,9 @@ private struct FloatingCapsuleMenu: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PlainButtonStyle())
+                        // VoiceOver: "Servers, selected, Tab 2 of 4".
+                        .accessibility(addTraits: selectedTab == item.tag ? [.isSelected] : [])
+                        .accessibility(hint: Text(loc.tr("a11y.tab_position", item.tag + 1, items.count)))
                     }
                 }
                 .padding(.leading, itemsInset)
@@ -351,11 +362,13 @@ private struct CapsuleMenuItem: View {
                 // One 14pt line box, text centred in it.
                 .frame(height: 14, alignment: .center)
         }
-        .foregroundColor(selected ? palette.onAccent : .white)
+        // High contrast: the capsule is black, so the selected pill is
+        // white with black content (the accent role is black there).
+        .foregroundColor(selected ? (palette.highContrast ? Color.black : palette.onAccent) : .white)
         .frame(width: 53, height: 46, alignment: .center)
         .background(
             RoundedRectangle(cornerRadius: UnbarRadius.capsulePill, style: .continuous)
-                .fill(selected ? palette.accent : Color.clear)
+                .fill(selected ? (palette.highContrast ? Color.white : palette.accent) : Color.clear)
         )
     }
 }
@@ -373,7 +386,7 @@ private struct SplashView: View {
     /// so the splash is correct on its very first frame.
     private var isDark: Bool {
         switch appearance {
-        case .light: return false
+        case .light, .highContrast: return false
         case .dark: return true
         case .system: return colorScheme == .dark
         }

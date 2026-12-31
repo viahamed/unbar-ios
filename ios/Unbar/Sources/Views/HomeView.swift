@@ -159,7 +159,7 @@ var isDarkMode: Bool {
     switch settings.appearance {
     case .dark:
         return true
-    case .light:
+    case .light, .highContrast:
         return false
     case .system:
         return colorScheme == .dark

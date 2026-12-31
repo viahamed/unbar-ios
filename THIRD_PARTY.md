@@ -10,8 +10,8 @@ source.
 
 - Location: `third_party/soar/`
 - Source: https://github.com/getlantern/soar
-- Version: based on v0.2.6 (`core/go.mod` requires
-  `github.com/getlantern/soar v0.2.6` and replaces it with the
+- Version: based on v0.2.7 (`core/go.mod` requires
+  `github.com/getlantern/soar v0.2.7` and replaces it with the
   vendored copy: `replace github.com/getlantern/soar =>
   ../third_party/soar`)
 - License: Apache License 2.0 (`third_party/soar/LICENSE`)

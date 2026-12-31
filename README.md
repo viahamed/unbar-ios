@@ -15,8 +15,8 @@ guarded by the SHA-256 manifest in `tools/core-manifest.sha256`
 
 ## Status
 
-- Current version: **1.1.0** (build 135), synced with the Android 1.1.0
-  release.
+- Current version: **1.1.2** (build 139), synced with the Android 1.1.2
+  release (shared core with Soar v0.2.7).
 - Requires iOS 14.0 or later. Includes a home-screen widget and a
   Live Activity (iOS 16.1+), Persian/English UI, and custom main/accent
   colours (implemented in code; not yet verified on a real device).
@@ -26,11 +26,43 @@ guarded by the SHA-256 manifest in `tools/core-manifest.sha256`
   it is checked by the Linux-side verifier and unsigned simulator
   builds only.
 
+### What's new in 1.1.2
+
+- **Soar core v0.2.7:** the shared Go core now uses Soar v0.2.7
+  (upstream, 2026-12-31). Its changes are on the server side; the
+  wire format is unchanged, so 1.1.2 works with existing servers,
+  and servers updated to unbar-server 1.0.16 serve it better under
+  load. The core is byte-identical to Android 1.1.2.
+
+### What's new in 1.1.1 (included in 1.1.2)
+
+- **VoiceOver:** stat cards read out their value with spoken units
+  ("1.2 kilobytes per second", "412 milliseconds"), connection
+  quality is read as a word and bar count, the scan steps are named,
+  switches say their setting and On/Off in the app language, selected
+  chips, tabs and the chosen server read as selected, server cards
+  offer Test, Share, Edit and Delete as VoiceOver actions, warning
+  icons are labelled, and every connection status change is
+  announced.
+- **High contrast theme** (iOS 17 or later): a light theme with pure
+  black text, black outlines around cards, the logo blue for actions
+  and no custom colours. Choose it under Theme in Settings.
+- **Logo in the top bar** of Servers and Settings, like Home.
+- **Psiphon's default exit is called "Fastest"** (was "Auto
+  (fastest)").
+- **Exact logo colours:** the dark theme now uses the logo orange
+  #F7853A too (was the lighter #F7954A); blue stays #1A5BAA light /
+  #6E9FDB dark.
+- **Guide updated** (English and Persian): the built-in resolver list
+  is described as Iranian and public resolvers, the Theme topic
+  covers High contrast and VoiceOver, and the menu topic mentions the
+  top-bar logo.
+
 ### What's new in 1.1.0
 
 - **Psiphon inside Unbar (off by default):** when you turn it on,
   traffic reaches Psiphon inside the Unbar tunnel and exits from
-  another country. Auto (fastest) is the default, or you pick the
+  another country. Fastest is the default, or you pick the
   exit country. The switch and country also sit in the Home
   connection card and can be hidden with Show on Home in Settings
   (on by default). Psiphon carries TCP traffic only. Until Psiphon
@@ -113,7 +145,8 @@ Maintainer: **viahamed** ([github.com/viahamed](https://github.com/viahamed)).
 
 ## وضعیت
 
-- نسخهٔ فعلی: **1.1.0** (بیلد 135)، هماهنگ با انتشار اندروید 1.1.0.
+- نسخهٔ فعلی: **1.1.2** (بیلد 139)، هماهنگ با انتشار اندروید 1.1.2
+  (هستهٔ مشترک با Soar v0.2.7).
 - به iOS 14.0 یا جدیدتر نیاز دارد. ویجت صفحهٔ اصلی و Live Activity
   (در iOS 16.1 به بعد)، رابط فارسی/انگلیسی و رنگ‌های سفارشی
   اصلی/تأکیدی دارد (در کد پیاده‌سازی شده؛ هنوز روی دستگاه واقعی
@@ -123,11 +156,40 @@ Maintainer: **viahamed** ([github.com/viahamed](https://github.com/viahamed)).
 - نسخهٔ iOS **هنوز روی دستگاه واقعی بررسی نشده است** — تا اینجا فقط
   با بررسی‌کنندهٔ سمت لینوکس و بیلدهای بدون امضای سیمولاتور چک شده است.
 
+### تازه‌های 1.1.2
+
+- **هستهٔ Soar v0.2.7:** هستهٔ Go مشترک حالا از Soar v0.2.7 (نسخهٔ
+  بالادستی، ۱۰ دی ۱۴۰۵ / 2026-12-31) استفاده می‌کند. تغییراتش سمت سرور
+  است و قالب ارتباط عوض نشده، پس 1.1.2 با سرورهای فعلی کار می‌کند و
+  سرورهایی که به unbar-server 1.0.16 به‌روز شده‌اند زیر بار بهتر جواب
+  می‌دهند. هسته بایت‌به‌بایت با اندروید 1.1.2 یکی است.
+
+### تازه‌های 1.1.1 (در 1.1.2 هم هست)
+
+- **VoiceOver:** کارت‌های آمار مقدارشان را با واحد خوانا می‌خوانند
+  («۱٫۲ کیلوبایت در ثانیه»، «۴۱۲ میلی‌ثانیه»)، کیفیت اتصال با یک کلمه و
+  تعداد نوارها خوانده می‌شود، مراحل اسکن نام دارند، سوییچ‌ها نام تنظیم و
+  روشن/خاموش را به زبان برنامه می‌گویند، تراشه‌ها و زبانه‌ها و سرورِ
+  انتخاب‌شده «انتخاب‌شده» خوانده می‌شوند، کارت سرور آزمایش، اشتراک‌گذاری،
+  ویرایش و حذف را به‌صورت اکشن VoiceOver دارد، آیکون هشدار برچسب دارد و
+  هر تغییر وضعیت اتصال اعلام می‌شود.
+- **پوستهٔ کنتراست بالا** (iOS 17 به بعد): پوسته‌ای روشن با متن کاملاً
+  مشکی، دورخط مشکی دور کارت‌ها، آبی لوگو برای دکمه‌ها و بدون رنگ سفارشی.
+  از بخش «پوسته» در تنظیمات انتخابش کنید.
+- **لوگو در نوار بالای** سرورها و تنظیمات، مثل صفحهٔ خانه.
+- **خروجی پیش‌فرض سایفون «سریع‌ترین» نام گرفت** (قبلاً «خودکار
+  (سریع‌ترین)»).
+- **رنگ‌های دقیق لوگو:** پوستهٔ تیره هم حالا نارنجی لوگو #F7853A را دارد
+  (قبلاً #F7954A روشن‌تر)؛ آبی همان #1A5BAA در روشن و #6E9FDB در تیره است.
+- **راهنمای به‌روز** (فارسی و انگلیسی): فهرست ریزالورهای داخلی «ایرانی و
+  پابلیک» توصیف شده، موضوع «پوسته» کنتراست بالا و VoiceOver را توضیح
+  می‌دهد و موضوع منو به لوگوی نوار بالا اشاره می‌کند.
+
 ### تازه‌های 1.1.0
 
 - **سایفون داخل آنبار (پیش‌فرض خاموش):** وقتی آن را روشن می‌کنید،
   ترافیک از داخل تونل آنبار به سایفون می‌رسد و از کشور دیگری بیرون
-  می‌رود. «خودکار (سریع‌ترین)» پیش‌فرض است یا کشور خروجی را خودتان
+  می‌رود. «سریع‌ترین» پیش‌فرض است یا کشور خروجی را خودتان
   انتخاب می‌کنید. سوییچ و کشور در کارت اتصال صفحهٔ خانه هم هستند و با
   «نمایش در صفحهٔ اصلی» در تنظیمات (پیش‌فرض روشن) پنهان می‌شوند.
   سایفون فقط ترافیک TCP را عبور می‌دهد. تا سایفون وصل نشود ترافیک نگه

@@ -170,6 +170,9 @@ struct WarningIcon: View {
                 .offset(y: size * 0.10)
         }
         .frame(width: size, height: size)
-        .accessibility(hidden: true)
+        // VoiceOver reads it as "Warning" (1.1.1; was hidden).
+        .accessibilityElement(children: .ignore)
+        .accessibility(label: Text(LocalizationManager.shared.tr("a11y.warning")))
+        .accessibility(addTraits: .isImage)
     }
 }

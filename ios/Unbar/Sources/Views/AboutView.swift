@@ -7,7 +7,7 @@
 // in dark — asset-catalog appearances), the "Unbar" wordmark (all
 // white, logo letterforms), "by Break The Barriers", the tagline, and two
 // chips: "App v<CFBundleShortVersionString>" (read at runtime) and
-// "Soar core v0.2.6".
+// "Soar core v0.2.7".
 // 2. Links card: Website, Telegram channel, Source code — icon tile +
 // title + subtitle + chevron, with dividers.
 // 3. Donation card, collapsed by default (tutorial-accordion style):
@@ -115,7 +115,7 @@ struct AboutView: View {
             .background(palette.main)
             // Exactly two neutral licence chips, no repetition
             // (1.1.0): «برنامه 1.1.0 · سایفون · GPL-3.0» and
-            // «Soar v0.2.6 · Apache-2.0».
+            // «Soar v0.2.7 · Apache-2.0».
             HStack(spacing: 8) {
                 aboutChip(PsiphonStrings.aboutAppChip(version: appVersion(), loc))
                 aboutChip(PsiphonStrings.aboutSoarChip)
@@ -127,6 +127,7 @@ struct AboutView: View {
         .frame(maxWidth: .infinity)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.hero, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.hero)
     }
 
     /// One neutral About chip: surface-variant fill, ink text, 8pt
@@ -171,6 +172,7 @@ struct AboutView: View {
         .padding(UnbarRadius.cardPadding)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.outer)
     }
 
     // MARK: Donation
@@ -210,6 +212,7 @@ struct AboutView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color("Surface"))
         .clipShape(RoundedRectangle(cornerRadius: UnbarRadius.outer, style: .continuous))
+        .hcOutline(cornerRadius: UnbarRadius.outer)
     }
 
     private func donationAddress(label: String, address: String) -> some View {
